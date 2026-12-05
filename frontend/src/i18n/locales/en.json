@@ -140,6 +140,7 @@
     "stage": "Stage {{n}}",
     "stageActive": "Stage {{n}}, active",
     "stageDpi": "Stage {{n}} DPI",
+    "adjusted": "Adjusted to {{dpi}} DPI",
     "stageColor": "Stage {{n}} color",
     "stageColorHint": "Stage colors show on the mouse LED only with Static DPI lighting."
   },

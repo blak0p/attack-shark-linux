@@ -122,6 +122,90 @@
   cursor: not-allowed;
 }
 
+/* DPI number input (typed values commit on Enter/blur) */
+.dpi-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.dpi-input-wrap {
+  box-sizing: border-box;
+  flex: 0 0 max(112px, calc((100% - 5 * 7px) / 6));
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.4rem;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--rail);
+  color: var(--text);
+}
+
+.dpi-input-wrap:focus-within {
+  border-color: var(--accent);
+}
+
+.dpi-input-wrap:has(.dpi-number:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.dpi-input-wrap:has(.dpi-number:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dpi-input-row .dpi-number {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 500 13px ui-monospace, "Cascadia Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.dpi-input-row .dpi-number::-webkit-outer-spin-button,
+.dpi-input-row .dpi-number::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.dpi-input-row .dpi-number:focus {
+  outline: none;
+}
+
+.dpi-input-row .dpi-number:disabled {
+  cursor: not-allowed;
+}
+
+.dpi-unit {
+  color: var(--muted);
+  font: 500 11px system-ui;
+  user-select: none;
+}
+
+.dpi-range-hint {
+  margin: 0;
+  color: var(--muted);
+  font: 12px ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.dpi-adjusted {
+  margin: var(--space-2) 0 0;
+  color: var(--ok);
+  font-size: 12px;
+}
+
 /* Segmented Controls (e.g. Polling Rate) */
 .segmented, .polling-options {
   display: grid;
