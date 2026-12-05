@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -43,6 +44,8 @@ export function DpiPanel({
   children,
 }: DpiPanelProps) {
   const { t } = useTranslation();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [adjusted, setAdjusted] = useState<number | null>(null);
   if (children) {
     return (
       <section id="dpi" className="card panel" aria-labelledby="dpi-title">
@@ -53,6 +56,23 @@ export function DpiPanel({
 
   const displayStages = (stages ?? []).slice(0, 6);
   const activeStage = displayStages.find((s) => s.index === activeIndex) ?? displayStages[0];
+
+  // Typed entries commit on Enter/blur, never per keystroke. Off-step values
+  // snap to the nearest multiple of DPI_STEP and out-of-range values clamp to
+  // [DPI_MIN, DPI_MAX]; the adjusted value is always surfaced, never silent.
+  const commitDraft = () => {
+    if (draft == null || !activeStage) return;
+    const typed = draft.trim() === "" ? Number.NaN : Number(draft);
+    setDraft(null);
+    if (!Number.isFinite(typed)) {
+      setAdjusted(null);
+      return;
+    }
+    const clamped = Math.min(DPI_MAX, Math.max(DPI_MIN, typed));
+    const snapped = Math.round(clamped / DPI_STEP) * DPI_STEP;
+    setAdjusted(snapped === typed ? null : snapped);
+    onStageDPI?.(activeStage.index, snapped);
+  };
 
   return (
     <article id="dpi" className="card" aria-labelledby="dpi-title">
@@ -96,7 +116,11 @@ export function DpiPanel({
               aria-pressed={isSelected}
               aria-label={isSelected ? t("dpi.stageActive", { n: index + 1 }) : t("dpi.stage", { n: index + 1 })}
               disabled={!ready}
-              onClick={() => onSelectStage?.(index)}
+              onClick={() => {
+                setDraft(null);
+                setAdjusted(null);
+                onSelectStage?.(index);
+              }}
               style={{ "--dot-color": color ?? "#3b82f6" } as CSSProperties}
             >
               {t("dpi.stage", { n: index + 1 })}
@@ -128,6 +152,44 @@ export function DpiPanel({
           />
           <span>26,000</span>
         </div>
+      )}
+
+      {activeStage && (
+        <div className="dpi-input-row">
+          <div className="dpi-input-wrap">
+            <input
+              className="dpi-number"
+              type="number"
+              aria-label={t("dpi.stageDpi", { n: activeStage.index + 1 })}
+              aria-describedby="dpi-range-hint"
+              min={DPI_MIN}
+              max={DPI_MAX}
+              step={DPI_STEP}
+              value={draft ?? String(activeStage.dpi)}
+              disabled={!ready}
+              onChange={(event) => {
+                setDraft(event.target.value);
+                setAdjusted(null);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") commitDraft();
+              }}
+              onBlur={commitDraft}
+            />
+            <span className="dpi-unit" aria-hidden="true">
+              DPI
+            </span>
+          </div>
+          <span id="dpi-range-hint" className="dpi-range-hint">
+            {DPI_MIN}–{DPI_MAX.toLocaleString("en-US")}
+          </span>
+        </div>
+      )}
+
+      {adjusted != null && (
+        <p className="dpi-adjusted" role="status">
+          {t("dpi.adjusted", { dpi: adjusted })}
+        </p>
       )}
 
       {activeStage && stageColor && onStageColor && (
