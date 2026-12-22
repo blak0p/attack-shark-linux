@@ -11,7 +11,8 @@
 .macro-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 30px; align-items: start; }
 .macro-edit, .macro-sequence { min-width: 0; }
 .macro-manager h3 { margin: 0; font-size: 14px; font-weight: 650; }
-.macro-name { display: flex; align-items: center; gap: 12px; color: var(--ink-3); font-size: 12.5px; }
+.macro-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.macro-name { flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--ink-3); font-size: 12.5px; }
 .macro-manager .macro-name input { flex: 1; width: 100%; height: 38px; font-size: 17px; font-weight: 650; color: var(--text); }
 .macro-recorder, .macro-composer { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair); }
 

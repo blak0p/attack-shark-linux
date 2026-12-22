@@ -26,8 +26,8 @@
 .dpi-unit { margin: 4px 0 18px; color: var(--ink-3); font-size: 15px; }
 .dpi-unit b { margin-right: 12px; color: var(--text); font-weight: 700; }
 .dpi-adjusted { margin: -10px 0 12px; color: var(--ok); font-size: 12px; }
-.dpi-readout .lighting-custom-color { margin-top: 0; }
-.dpi-readout .lighting-custom-color + .hint { max-width: 230px; margin-top: 8px; }
+.dpi-readout .color-well { margin-top: -6px; }
+.dpi-readout .color-well + .hint { max-width: 230px; margin-top: 8px; }
 
 .stage-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 6px; margin: 12px 0; }
 

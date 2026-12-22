@@ -387,6 +387,7 @@ it('shows the launch command for the active profile and follows the selected pro
   fireEvent.click(screen.getByRole('button', { name: 'Profile for the launch command' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'macro', exact: true }));
   expect(screen.getByLabelText('Launch command')).toHaveTextContent('attack-shark-linux --profile "macro" -- %command%');
+  fireEvent.click(screen.getByText('How to use it'));
   expect(screen.getAllByRole('listitem')).toHaveLength(3);
   expect(screen.getByText('In Steam, right-click the game and open Properties.')).toBeVisible();
 });
@@ -409,7 +410,7 @@ it('falls back to a manual copy hint when the clipboard is unavailable', async (
 });
 
 const trayName = 'Keep running in the tray';
-const trayHelp = 'When you close the window, the app keeps running in the system tray so the watcher stays active. Quit it from the tray menu.';
+const trayHelp = 'Closing the window does not stop it.';
 function trayFixture(tray: boolean) {
   const s = fixture(snap(true, rules3, '', tray));
   let stored = tray;
@@ -486,7 +487,7 @@ it('rule edits after toggling the tray still send the full rules list', async ()
 });
 
 const loginName = 'Start in the tray when I log in';
-const loginHelp = 'Starts the app in the system tray when you log in. If the tray switch above is off, the window opens instead.';
+const loginHelp = 'With the tray off, the window opens instead.';
 const auto = (enabled: boolean, code = '') => ({ Enabled: enabled, Error: { Code: code } });
 function loginFixture(stored: boolean) {
   const s = fixture();

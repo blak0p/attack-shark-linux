@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useSettledValue } from "../../hooks/useSettledValue";
+import { ColorWell } from "./ColorWell";
 import { DpiWheel } from "./DpiWheel";
 import { StageStrip } from "./StageStrip";
 
@@ -45,6 +47,9 @@ export function DpiPanel({
   const { t } = useTranslation();
   const [draft, setDraft] = useState<string | null>(null);
   const [adjusted, setAdjusted] = useState<number | null>(null);
+  const saved = (stages ?? []).slice(0, 6);
+  const savedStage = saved.find((s) => s.index === activeIndex) ?? saved[0];
+  const settled = useSettledValue(savedStage?.dpi ?? 0, savedStage?.index ?? -1, (dpi: number, index: number) => onStageDPI?.(index, dpi), !ready || !savedStage);
   if (children) {
     return (
       <section id="dpi" className="card panel" aria-labelledby="dpi-title">
@@ -53,8 +58,9 @@ export function DpiPanel({
     );
   }
 
-  const displayStages = (stages ?? []).slice(0, 6);
-  const activeStage = displayStages.find((s) => s.index === activeIndex) ?? displayStages[0];
+  // The number and the strip follow the wheel while it moves; the mouse gets the value once it stops.
+  const displayStages = saved.map((stage) => (stage === savedStage ? { ...stage, dpi: settled.value } : stage));
+  const activeStage = displayStages.find((s) => s.index === savedStage?.index);
 
   // Typed entries commit on Enter/blur, never per keystroke. Off-step values
   // snap to the nearest multiple of DPI_STEP and out-of-range values clamp to
@@ -130,20 +136,13 @@ export function DpiPanel({
           )}
         </p>
         {activeStage && stageColor && onStageColor && (
-          <label className="lighting-custom-color">
-            <span>{t("dpi.stageColor", { n: activeStage.index + 1 })}</span>
-            <span className="lighting-custom-picker">
-              {/* WebKitGTK does not paint the native color input, so a swatch shows it. */}
-              <span className="lighting-custom-swatch" aria-hidden="true" style={{ backgroundColor: stageColor }} />
-              <input
-                type="color"
-                aria-label={t("dpi.stageColor", { n: activeStage.index + 1 })}
-                value={stageColor}
-                disabled={!ready}
-                onChange={(event) => onStageColor(activeStage.index, hexToRGB(event.target.value))}
-              />
-            </span>
-          </label>
+          <ColorWell
+            label={t("dpi.stageColor", { n: activeStage.index + 1 })}
+            value={stageColor}
+            scope={activeStage.index}
+            disabled={!ready}
+            onCommit={(color, index) => onStageColor(index, hexToRGB(color))}
+          />
         )}
         {activeStage && stageColor && onStageColor && <p className="hint">{t("dpi.stageColorHint")}</p>}
       </div>
@@ -167,10 +166,11 @@ export function DpiPanel({
           value={activeStage.dpi}
           color={colorFor?.(activeStage.index) ?? "#ffffff"}
           disabled={!ready}
+          onHold={settled.hold}
           onChange={(dpi) => {
             setDraft(null);
             setAdjusted(null);
-            onStageDPI?.(activeStage.index, dpi);
+            settled.change(dpi);
           }}
         />
       )}

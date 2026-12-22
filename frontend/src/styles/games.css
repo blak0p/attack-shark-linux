@@ -1,21 +1,21 @@
 /* Games: watcher switches, ordered rules, launch command and the add dialog. */
 .games-panel { display: flex; flex-direction: column; max-width: 760px; min-width: 0; }
 .games-card { border-top: 1px solid var(--hair); min-width: 0; }
-.games-cardrow { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 52px; padding: 7px 0; }
+.games-cardrow { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 68px; padding: 12px 0; box-sizing: border-box; }
 .games-cardrow + .games-cardrow { border-top: 1px solid var(--hair); }
-.games-cardrow strong, .games-launch-head strong { display: block; font-size: 14px; font-weight: 650; }
+.games-cardrow strong, .games-launch-head strong { display: block; margin-bottom: 3px; font-size: 15px; font-weight: 650; }
 .games-cardrow .button { flex: none; }
 .games-panel .help { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; margin: 0; text-wrap: pretty; }
 .games-panel .games-offnote { padding: 0 0 8px; }
 
-.games-rules { max-height: 140px; overflow: auto; }
+.games-rules { max-height: 156px; overflow: auto; }
 .games-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 /* Column headers stay readable to assistive technology without taking space. */
 .games-table th { height: 0; padding: 0; border: 0; font-size: 0; line-height: 0; }
 .games-table th:nth-child(1) { width: 38px; }
 .games-table th:nth-child(3) { width: 160px; }
 .games-table th:nth-child(4) { width: 96px; }
-.games-table td { height: 46px; padding: 2px 0; border-top: 1px solid var(--hair); vertical-align: middle; }
+.games-table td { height: 52px; padding: 2px 0; border-top: 1px solid var(--hair); vertical-align: middle; }
 .games-table td.n span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--groove); box-shadow: 0 0 0 1px #3c3d41; font-size: 12px; font-weight: 650; }
 .games-name { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.25; }
 .games-sub { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.25; }
@@ -28,18 +28,20 @@
 .games-profile-select .gnome-select-wrapper, .games-profile-select .gnome-select-trigger { width: 100%; }
 .games-profile-select.invalid .gnome-select-trigger { border-color: var(--danger); color: var(--danger); }
 .games-table td .games-error { padding-bottom: 4px; font-size: 11.5px; }
-.games-empty { padding: 14px 0; border-top: 1px solid var(--hair); color: var(--muted); font-size: 12.5px; }
+.games-empty { padding: 16px 0 20px; border-top: 1px solid var(--hair); color: var(--muted); font-size: 12.5px; }
 .games-empty strong { display: block; color: var(--text); font-size: 13.5px; }
 
-.games-launch { position: relative; padding-top: 10px; }
+.games-launch { position: relative; padding-top: 18px; }
 .games-launch-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 .games-launch-head .gnome-select-wrapper { flex: none; width: 150px; }
-.games-cmd { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.games-cmd { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
 .games-cmd code { flex: 1; min-width: 0; padding: 7px 12px; border-radius: 8px; background: #0b0b0c; box-shadow: inset 0 2px 5px #000, 0 0 0 1px #35363a; font-size: 12.5px; overflow-wrap: anywhere; user-select: all; }
 .games-cmd .button { flex: none; }
 .games-panel .games-status { min-height: 1.4em; margin-top: 2px; font-size: 12px; }
 .games-panel .games-status:empty { min-height: 0; margin: 0; }
-.games-steps { margin: 6px 0 0; padding-left: 16px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.games-how { margin-top: 12px; color: var(--ink-2); font-size: 13px; }
+.games-how summary { width: max-content; cursor: pointer; }
+.games-steps { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.7; }
 .games-status.ok { color: var(--ok) !important; }
 .games-error { color: var(--danger) !important; }
 
@@ -68,8 +70,7 @@
 
 @media (min-width: 960px) and (min-height: 700px) {
   #workspace-view-games > :is(.heading, .games-panel) { margin-left: 298px; margin-right: 4px; }
-  #workspace-view-games > .heading { margin-bottom: 8px; }
-  #workspace-view-games > .heading > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
+  #workspace-view-games > .heading { margin-bottom: 18px; }
 }
 @media (max-width: 600px) {
   .games-table th:nth-child(1) { width: 30px; }

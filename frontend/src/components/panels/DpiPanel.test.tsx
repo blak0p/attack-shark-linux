@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { DpiPanel } from "./DpiPanel";
 
@@ -88,14 +88,16 @@ it("does not show an adjustment note for an exact in-range entry", () => {
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
 });
 
-it("keeps the slider working as before", () => {
+it("keeps the slider and sends its value once it settles", async () => {
   const { onStageDPI } = renderPanel();
   const slider = screen.getByRole("slider", { name: "Stage 2 DPI" });
   expect(slider).toHaveAttribute("min", "50");
   expect(slider).toHaveAttribute("max", "26000");
   expect(slider).toHaveAttribute("step", "50");
   fireEvent.change(slider, { target: { value: "2400" } });
-  expect(onStageDPI).toHaveBeenCalledExactlyOnceWith(1, 2400);
+  expect(numberInput()).toHaveValue(2400);
+  expect(onStageDPI).not.toHaveBeenCalled();
+  await waitFor(() => expect(onStageDPI).toHaveBeenCalledExactlyOnceWith(1, 2400));
 });
 
 it("disables the number input when the panel is not ready", () => {

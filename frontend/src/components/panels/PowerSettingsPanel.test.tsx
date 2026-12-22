@@ -1,9 +1,9 @@
 import "@testing-library/jest-dom/vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { PowerSettingsPanel } from "./PowerSettingsPanel";
 
-it("offers supported key-response-time steps", () => {
+it("offers supported key-response-time steps", async () => {
   const onChange = vi.fn();
   render(<PowerSettingsPanel value={8} onChange={onChange} />);
 
@@ -14,6 +14,6 @@ it("offers supported key-response-time steps", () => {
   expect(screen.getByRole("status")).toHaveTextContent("Applied 8 ms");
   for (const value of [2, 3, 12, 25]) {
     fireEvent.change(slider, { target: { value: String(value) } });
-    expect(onChange).toHaveBeenLastCalledWith(value);
+    await waitFor(() => expect(onChange).toHaveBeenLastCalledWith(value));
   }
 });

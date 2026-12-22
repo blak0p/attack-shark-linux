@@ -379,7 +379,9 @@
     "events": "{{n}} events",
     "captureReady": "Press Record, then keys or clicks here.",
     "captureActive": "Press keys or click here.",
-    "emptySequence": "Record keys or clicks, or add a complete click."
+    "emptySequence": "Record keys or clicks, or add a complete click.",
+    "close": "Close",
+    "discardClose": "Close without saving"
   },
   "profiles": {
     "region": "Local profiles",
@@ -425,14 +427,14 @@
   },
   "games": {
     "autoTitle": "Switch profile automatically",
-    "autoHelp": "Checks running programs every few seconds. Works while this app is open.",
+    "autoHelp": "Works while this app is open.",
     "trayTitle": "Keep running in the tray",
-    "trayHelp": "When you close the window, the app keeps running in the system tray so the watcher stays active. Quit it from the tray menu.",
+    "trayHelp": "Closing the window does not stop it.",
     "loginTitle": "Start in the tray when I log in",
-    "loginHelp": "Starts the app in the system tray when you log in. If the tray switch above is off, the window opens instead.",
+    "loginHelp": "With the tray off, the window opens instead.",
     "offNote": "Automatic switching is off. Your rules are saved and will apply when you turn it on.",
     "rulesTitle": "Rules",
-    "rulesHelp": "If several games run, the first rule in the list wins.",
+    "rulesHelp": "The first matching rule wins.",
     "emptyTitle": "No rules yet",
     "emptyHelp": "Add a game or app and choose its profile.",
     "colName": "Name",
@@ -447,7 +449,7 @@
     "remove": "Remove",
     "add": "Add a game",
     "launchTitle": "Without the app open",
-    "launchHelp": "For Steam and other launchers. Works even when this app is closed; if the app is open, it takes care of the mouse.",
+    "launchHelp": "A command for Steam and other launchers.",
     "launchProfile": "Profile for the launch command",
     "noProfiles": "No profiles",
     "launchCommand": "Launch command",
@@ -478,7 +480,8 @@
       "selected": "Selected:",
       "profile": "Profile",
       "add": "Add"
-    }
+    },
+    "howTo": "How to use it"
   },
   "notices": {
     "dpiApplied": "DPI applied.",
@@ -545,5 +548,23 @@
     "eventsArray": "Macro events must be an ordered array.",
     "tooLarge": "Macro JSON file is too large (local file safety budget: 1 MiB).",
     "malformed": "Invalid macro JSON: malformed or trailing data."
+  },
+  "color": {
+    "field": "Saturation and brightness",
+    "fieldValue": "Saturation {{saturation}}%, brightness {{brightness}}%",
+    "hue": "Hue",
+    "presets": "Preset colors",
+    "hex": "Hex color",
+    "done": "Done",
+    "names": {
+      "red": "Red",
+      "green": "Green",
+      "blue": "Blue",
+      "yellow": "Yellow",
+      "cyan": "Cyan",
+      "magenta": "Magenta",
+      "orange": "Orange",
+      "white": "White"
+    }
   }
 }

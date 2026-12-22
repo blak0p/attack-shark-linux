@@ -196,7 +196,9 @@ export function GamesPanel({ service }: { service: Partial<WatcherService> & Par
           <button type="button" className="button" disabled={!profiles.length} onClick={() => void copyCommand()}>{t('games.copy')}</button>
         </div>
         <p className={`help games-status${copy?.ok ? ' ok' : ''}`} role="status">{copy?.text}</p>
-        <ol className="games-steps"><li>{t('games.step1')}</li><li>{t('games.step2')}</li><li>{t('games.step3')}</li></ol>
+        <details className="games-how"><summary>{t('games.howTo')}</summary>
+          <ol className="games-steps"><li>{t('games.step1')}</li><li>{t('games.step2')}</li><li>{t('games.step3')}</li></ol>
+        </details>
       </div>
     </section>
     <p className="help games-error" role="alert" hidden={!error || adding}>{error}</p>

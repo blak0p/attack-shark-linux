@@ -5,12 +5,16 @@ Delivery: local work-unit commits only; push, PR and merge are the user's decisi
 ## Specs
 
 - S1 — The whole app looks like the mockup. User: "es que lo que quiero es cambiar todo osea colores todo todo saes", "hay que hacer algo bonito de verdad", and the approved option "Implementar el Mix en la app". Visual reference: `design/x6-studio/03-mix.html` (values, gradients, `PLACE` table, wheel drawing). At 1024x768 (the default window) each section must be recognisably the mockup.
-- S2 — The mouse is the protagonist: real photo `frontend/src/assets/x6-top.webp` (638x1220, transparent), it moves and rotates per section, and its glow takes the live color (active DPI stage, or the lighting effect in Lighting).
+- S2 — The mouse is the protagonist: realistic drawing `frontend/src/assets/x6-top.webp` (638x1220 coordinate space, transparent), it moves and rotates per section, and its glow takes the live color (active DPI stage, or the lighting effect in Lighting).
 - S3 — Pressing a button on the physical mouse shows on the mouse drawn in the app. User: "ttambien importante creo que puede estar muy chulo es uqe cuando apretes en el raton salga en la app" and "en el mockup no hace falta lo de el raton pero en la app en si si porfa el mockup es dificil y no tiene veneficio hacer que se marque".
 - S4 — Selectors look great too. User: "que los selecotes tambien esten chulos porfa". Applies to every select, menu, switch, segmented control, slider and color control, including dialogs.
 - S5 — The app UI is in English. User: "si se puede hacer que lo que sera la app este en ingles eso obvio porfabor". English is the source copy; the existing Spanish translation and language selector stay (approved option: "Interfaz en inglés por defecto, conservando el español"). Every new string goes in both `en.json` and `es.json`.
 - S6 — No behavior is lost: every control, error, retry, offline, busy, update, multiple-device, profile and confirmation flow that exists today still works, with its accessible names and roles. Verify with the existing unit and e2e suites.
 - S7 — The window stays resizable. From 960x700 up, the stage layout of the mockup, centered. Below that, the scene is hidden and content stacks and scrolls without horizontal overflow down to 400px. `prefers-reduced-motion` disables motion.
+- S8 — Sliders and wheels do not save on every movement. User: "la app tiene muchos desilizables hay que hacer que no se guarde al instante ese es un problema sobretodo en ruedas y tal al guardarse al instante no va de el todo bien". The control moves freely; one value is sent when the user releases or stops.
+- S9 — The color picker is the mockup's, inside the app, not the system dialog. User: "en eso lo que podemos hacer es lo de el mocuup que era un selector dentro de la app".
+- S10 — An open macro can be closed. User: "cuando me meto en una macro no me deja salirme de ella osea se me qeuda por ejmplo en la que tengo qeu es click izquierdo no puedo salir de ella".
+- S11 — Games breathes. User: "en la pestaña de juegos hay demasiado texto muy junto". Everything else is approved: "y lo demas mola".
 
 ## Architecture
 
@@ -25,10 +29,11 @@ Delivery: local work-unit commits only; push, PR and merge are the user's decisi
 ## Tasks
 
 - T1 [S1 S2 S4 S5 S6 S7] route: worker (context backstop); status: done (unit 691, e2e 42, build ok; screenshots compared with the mockup). Foundation: tokens, shell, top bar, centered navigation, mouse scene, stage layout, control family, profile controls and overlays, operation feedback, update window. Extract the inline Lighting section of `App.tsx` into `LightingPanel` with no behavior change, and create one CSS file per section under `styles/sections/`.
-- T2 [S1 S2 S4 S5 S6 S7] route: worker, parallel; status: pending. Performance (big editable number, DPI wheel, strip, polling, sleep), Lighting (effect list, color, speed) and Controls.
-- T3 [S1 S3 S4 S5 S6 S7] route: worker, parallel; status: pending. Button remapping with leader lines, plus pressed-button highlight on the scene; Macros.
-- T4 [S1 S4 S5 S6 S7] route: worker, parallel; status: pending. Games (and add-game dialog) and Device (battery gauge, facts, updates, language, inventory, reset).
-- T5 [S1-S7] route: inline; status: pending. Integration: full suites, build, screenshots of the seven sections at 1024x768, a large and a narrow window, in English and Spanish; docs and README screenshots if they show the old UI.
+- T2 [S1 S2 S4 S5 S6 S7] route: worker, parallel; status: done. Performance (big editable number, DPI wheel, strip, polling, sleep), Lighting (effect list, color, speed) and Controls.
+- T3 [S1 S3 S4 S5 S6 S7] route: worker, parallel; status: done. Button remapping with leader lines, plus pressed-button highlight on the scene; Macros.
+- T4 [S1 S4 S5 S6 S7] route: worker, parallel; status: done. Games (and add-game dialog) and Device (battery gauge, facts, updates, language, inventory, reset).
+- T5 [S1-S7] route: inline; status: done. Integration: full suites, build, screenshots of the seven sections at 1024x768, a large and a narrow window, in English and Spanish; docs and README screenshots if they show the old UI.
+- T6 [S7-S11] route: inline; status: done (unit 762, e2e 42, build; real window checked at 1906x1066). User feedback on the real app: deferred slider commits, in-app color picker, close macro, Games spacing, larger stage in big windows, smooth mouse edges, retry button wrap.
 
 Checks: `cd frontend && npm test`; `npm run e2e`; `npm run build`; then `make check`. Baseline on `8e73a81`: 690 unit tests and 42 e2e pass.
 
@@ -39,3 +44,10 @@ L2 — User: "es que lo que quiero es cambiar todo osea colores todo todo saes";
 L3 — User on artboards 01 and 02: "me gustan los dos porque me encantan la verdad hazme una mezcla y que los selecotes tambien esten chulos porfa y tambien si se puede hacer que lo que sera la app este en ingles eso obvio porfabor y ttambien importante creo que puede estar muy chulo es uqe cuando apretes en el raton salga en la app"; then "en el mockup no hace falta lo de el raton pero en la app en si si porfa el mockup es dificil y no tiene veneficio hacer que se marque".
 L4 — "vamos a seguir"; the user chose "Implementar el Mix en la app" (new branch, full redesign in parts, English by default keeping Spanish, mouse marking in the real app).
 L5 — Open point for publishing: the mouse photo is Attack Shark's official product image; its licence for redistribution in this repository is unverified.
+L6 — User on the photo licence: "mira lo de el raton supongo qeu si pero ni idea". Checked https://attackshark.com/pages/terms-conditions: section 2 forbids reproducing or copying any part of the Service "without express written permission by us"; no licence for product images was found. README also says "Never commit [...] any proprietary material". Gate before any push: replace `x6-top.webp` with an image we may distribute (or get written permission), and drop the official photo from the unpushed commits, including the copies embedded in `design/x6-studio/*.html`.
+L7 — User: "las tienes en descargas son mias son las whatshap images". The top view is about 300 px wide, has third-party grip artwork and a white-on-white background, so it is the geometry reference, not the asset. `x6-top.webp` is now an original drawing (source `design/x6-studio/x6-top.svg`, rendered at 1276x2440) with the same 638x1220 coordinate space, also embedded in the mockups. Still pending before any push: rewrite the unpushed commits `e8edf03` and `d6c6931` so the official photo is not in history.
+L8 — User approved the drawn mouse: "me mola esta muy bien y si refleja sobra" (read as: it does show shadow).
+L9 — Real app check on Hyprland (tiled 1906x1066). "Dispositivo no disponible" and failed saves came from `invalid_profile`: the active profile referenced macro `96d98d11…` ("valeria"), deleted from the library on 2026-11-19; `validateProfile` rejects the whole profile when a saved macro no longer matches the library (`macroDraftCurrent`). Pre-existing backend defect, no Go code changed on this branch. User chose "Quitar la macro y volver a DPI+": backup in `~/.config/attack-shark-linux/backup-2026-12-22-macro`, macro removed from that profile only. Pending, outside this feature: deleting a macro used by a profile must not lock the device.
+L10 — Real-window findings still open: stage stays 1024px wide in a large window (small), jagged mouse edges in WebKitGTK, "Reintentar" wraps inside its button.
+L11 — User feedback after trying the real app: S8-S11 quotes.
+L12 — T6: `useSettledValue` commits 500 ms after the last movement and never while a pointer is held; `ColorWell` replaces the native color input; `followWindowSize` sets the Wails webview zoom (1 to 1.75) from the window size. Not checked by hand: dragging on the real mouse.

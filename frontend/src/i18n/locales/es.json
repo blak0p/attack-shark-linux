@@ -382,7 +382,9 @@
     "events": "{{n}} eventos",
     "captureReady": "Pulsa Grabar y después teclas o clics aquí.",
     "captureActive": "Pulsa teclas o haz clic aquí.",
-    "emptySequence": "Graba teclas o clics, o añade un clic completo."
+    "emptySequence": "Graba teclas o clics, o añade un clic completo.",
+    "close": "Cerrar",
+    "discardClose": "Cerrar sin guardar"
   },
   "profiles": {
     "region": "Perfiles locales",
@@ -428,14 +430,14 @@
   },
   "games": {
     "autoTitle": "Cambiar de perfil automáticamente",
-    "autoHelp": "Revisa los programas en ejecución cada pocos segundos. Funciona mientras esta app está abierta.",
+    "autoHelp": "Funciona mientras la app está abierta.",
     "trayTitle": "Seguir ejecutándose en la bandeja",
-    "trayHelp": "Al cerrar la ventana, la app sigue ejecutándose en la bandeja del sistema para que el vigilante siga activo. Sal desde el menú de la bandeja.",
+    "trayHelp": "Cerrar la ventana no la detiene.",
     "loginTitle": "Iniciar en la bandeja al iniciar sesión",
-    "loginHelp": "Inicia la app en la bandeja del sistema cuando iniciás sesión. Si el interruptor de la bandeja de arriba está apagado, se abre la ventana.",
+    "loginHelp": "Con la bandeja apagada, se abre la ventana.",
     "offNote": "El cambio automático está desactivado. Tus reglas están guardadas y se aplicarán cuando lo actives.",
     "rulesTitle": "Reglas",
-    "rulesHelp": "Si se ejecutan varios juegos, gana la primera regla de la lista.",
+    "rulesHelp": "Gana la primera regla que coincida.",
     "emptyTitle": "Todavía no hay reglas",
     "emptyHelp": "Agrega un juego o una app y elige su perfil.",
     "colName": "Nombre",
@@ -450,7 +452,7 @@
     "remove": "Quitar",
     "add": "Agregar un juego",
     "launchTitle": "Sin la app abierta",
-    "launchHelp": "Para Steam y otros lanzadores. Funciona incluso con esta app cerrada; si la app está abierta, ella se ocupa del mouse.",
+    "launchHelp": "Un comando para Steam y otros lanzadores.",
     "launchProfile": "Perfil para el comando de inicio",
     "noProfiles": "Sin perfiles",
     "launchCommand": "Comando de inicio",
@@ -481,7 +483,8 @@
       "selected": "Seleccionado:",
       "profile": "Perfil",
       "add": "Agregar"
-    }
+    },
+    "howTo": "Cómo se usa"
   },
   "notices": {
     "dpiApplied": "DPI aplicado.",
@@ -548,5 +551,23 @@
     "eventsArray": "Los eventos de la macro deben ser un arreglo ordenado.",
     "tooLarge": "El archivo JSON de la macro es demasiado grande (límite local de seguridad: 1 MiB).",
     "malformed": "JSON de macro inválido: está malformado o tiene datos al final."
+  },
+  "color": {
+    "field": "Saturación y brillo",
+    "fieldValue": "Saturación {{saturation}} %, brillo {{brightness}} %",
+    "hue": "Tono",
+    "presets": "Colores rápidos",
+    "hex": "Color hexadecimal",
+    "done": "Listo",
+    "names": {
+      "red": "Rojo",
+      "green": "Verde",
+      "blue": "Azul",
+      "yellow": "Amarillo",
+      "cyan": "Cian",
+      "magenta": "Magenta",
+      "orange": "Naranja",
+      "white": "Blanco"
+    }
   }
 }

@@ -40,6 +40,23 @@ it("uses a styled recording policy menu and preserves take policy selection", as
     { type: "keyboard", key_code: "KeyF", action: "up", delay_ms: 0 }]));
 });
 
+it("closes an open macro, saying so when changes would be lost", async () => {
+  const service = serviceFor();
+  render(<MacroManagerPanel service={service} />);
+  const entry = await screen.findByRole("button", { name: "Clicks · 2 events" });
+  fireEvent.click(entry);
+  await screen.findByDisplayValue("Clicks");
+  fireEvent.click(screen.getByRole("button", { name: "Close", exact: true }));
+  expect(screen.queryByDisplayValue("Clicks")).not.toBeInTheDocument();
+  expect(entry).toHaveAttribute("aria-pressed", "false");
+
+  fireEvent.click(entry);
+  fireEvent.change(await screen.findByDisplayValue("Clicks"), { target: { value: "Other" } });
+  fireEvent.click(screen.getByRole("button", { name: "Close without saving" }));
+  expect(screen.queryByDisplayValue("Other")).not.toBeInTheDocument();
+  expect(service.UpdateMacro).not.toHaveBeenCalled();
+});
+
 it("shows one keypress without changing raw actions or saved delays", async () => {
   const events: Macro["events"] = [
     { type: "keyboard", key_code: "KeyF", action: "down", delay_ms: 10 },

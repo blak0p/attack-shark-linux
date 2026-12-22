@@ -7,6 +7,8 @@ export type DpiWheelProps = {
   color: string;
   disabled?: boolean;
   onChange: (value: number) => void;
+  /** A pointer went down on the wheel; it may stay still for a while. */
+  onHold?: () => void;
 };
 
 const MIN = 50;
@@ -152,7 +154,7 @@ function draw(canvas: HTMLCanvasElement, shown: number, color: string) {
   ctx.fillRect(cx - 1.25, y + height - 15, 2.5, 14);
 }
 
-export function DpiWheel({ label, value, color, disabled = false, onChange }: DpiWheelProps) {
+export function DpiWheel({ label, value, color, disabled = false, onChange, onHold }: DpiWheelProps) {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -230,7 +232,7 @@ export function DpiWheel({ label, value, color, disabled = false, onChange }: Dp
       <button type="button" className="wheel-step" aria-label={t("dpi.decrease")} disabled={disabled} onClick={() => send(latest.current - STEP)}>
         −
       </button>
-      <div className="wheel-face">
+      <div className="wheel-face" onPointerDown={disabled ? undefined : onHold}>
         <input
           ref={inputRef}
           type="range"

@@ -2,6 +2,7 @@ import { useContext, useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { LightingEffect, LightingSnapshot } from "../../desktop-contract";
 import { WorkspaceViewContext } from "../workspace/workspace-view-context";
+import { ColorWell } from "./ColorWell";
 import { LightingEffectSelect } from "./LightingEffectSelect";
 import { StageStrip, type StageStripProps } from "./StageStrip";
 
@@ -135,26 +136,17 @@ export function LightingPanel({ lighting, ready, onStageLighting, stage }: {
         )}
 
         {lightingEffect && customColor && (
-          <label className="lighting-custom-color">
-            <span>{t("lighting.customColor")}</span>
-            <span className="lighting-custom-picker">
-            {/* WebKitGTK does not paint the native color input, so a swatch shows it. */}
-            <span className="lighting-custom-swatch" aria-hidden="true" style={{ backgroundColor: pickerColor }} />
-            <input
-              type="color"
-              aria-label={t("lighting.customColor")}
-              value={pickerColor}
-              disabled={!ready}
-              onChange={(event) =>
-                onStageLighting({
-                  Mode: lightingEffect.Mode,
-                  TemplateID: lightingEffect.DefaultTemplateID,
-                  Color: event.target.value.toUpperCase(),
-                })
-              }
-            />
-            </span>
-          </label>
+          <ColorWell
+            label={t("lighting.customColor")}
+            value={pickerColor}
+            scope={lightingEffect.Mode}
+            disabled={!ready}
+            onCommit={(color, mode) => {
+              // A color still settling when another effect was chosen must not bring the old effect back.
+              if (mode !== lightingEffect.Mode) return;
+              onStageLighting({ Mode: mode, TemplateID: lightingEffect.DefaultTemplateID, Color: color.toUpperCase() });
+            }}
+          />
         )}
 
         {lightingEffect && hasSpeed && (
@@ -180,19 +172,13 @@ export function LightingPanel({ lighting, ready, onStageLighting, stage }: {
         {noteKey && <p className="hint lighting-note">{t(`lighting.notes.${noteKey}`)}</p>}
 
         {strip?.stageColor && strip.onStageColor && (
-          <label className="lighting-custom-color">
-            <span>{t("dpi.stageColor", { n: strip.activeIndex + 1 })}</span>
-            <span className="lighting-custom-picker">
-              <span className="lighting-custom-swatch" aria-hidden="true" style={{ backgroundColor: strip.stageColor }} />
-              <input
-                type="color"
-                aria-label={t("dpi.stageColor", { n: strip.activeIndex + 1 })}
-                value={strip.stageColor}
-                disabled={!ready}
-                onChange={(event) => strip.onStageColor?.(strip.activeIndex, hexToRGB(event.target.value))}
-              />
-            </span>
-          </label>
+          <ColorWell
+            label={t("dpi.stageColor", { n: strip.activeIndex + 1 })}
+            value={strip.stageColor}
+            scope={strip.activeIndex}
+            disabled={!ready}
+            onCommit={(color, index) => strip.onStageColor?.(index, hexToRGB(color))}
+          />
         )}
       </article>
 

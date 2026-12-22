@@ -71,6 +71,10 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
   const rows = timeline(draft?.events ?? []);
   const admission = deviceAdmission(draft?.events ?? []);
   const compatible = admission.eligible;
+  const saved = library.savedMacro;
+  const unsaved = !!draft && (saved
+    ? draft.name !== saved.name || JSON.stringify(draft.events) !== JSON.stringify(saved.events)
+    : draft.name.trim() !== "" || draft.events.length > 0);
   const editorDisabled = unavailable || library.recordingActive;
   const navigationDisabled = busy || loading || confirmation || library.recordingActive;
   const [policy, setPolicy] = useState<DelayPolicy>("fixed");
@@ -214,6 +218,7 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
         ) : (
           <div className="macro-columns">
           <div className="macro-edit">
+            <div className="macro-name-row">
             <label className="macro-name">{t("macro.name")}
               <input
                 className="input"
@@ -222,6 +227,10 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
                 onChange={(event) => library.rename(event.target.value)}
               />
             </label>
+            <button type="button" className="button" disabled={navigationDisabled} onClick={() => { cancelFocus(); library.close(); }}>
+              {t(unsaved ? "macro.discardClose" : "macro.close")}
+            </button>
+            </div>
             <section className="macro-recorder" aria-label={t("macro.recording")}>
               <h3>{t("macro.recording")}</h3>
               <div className="macro-record-toolbar">

@@ -641,6 +641,19 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     expect(await screen.findByText("Applied")).toBeInTheDocument();
   });
 
+  it("writes to the mouse once when a slider moves through several values", async () => {
+    const service = serviceFor(snapshot({ Pending: { ...configuration(), ActiveStage: 1 }, Applied: { ...configuration(), ActiveStage: 1 } }));
+    render(<App service={service} />);
+
+    const slider = await screen.findByRole("slider", { name: "Stage 1 DPI" });
+    for (const value of ["1000", "1300", "1600"]) fireEvent.change(slider, { target: { value } });
+    expect(screen.getByRole("spinbutton", { name: "Stage 1 DPI" })).toHaveValue(1600);
+    expect(service.StageDPI).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(service.ApplyDPI).toHaveBeenCalledOnce());
+    expect(service.StageDPI).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ DPI: [1600, ...configuration().DPI.slice(1)] }));
+  });
+
   it("renders distinct firmware and persistence outcomes with a persistence-only retry", async () => {
     const service = serviceFor(snapshot({ Firmware: "success", Persistence: "failed", RetryAvailable: true }) as Snapshot, { RetryPersistence: vi.fn().mockResolvedValue(snapshot({ Firmware: "success", Persistence: "success", RetryAvailable: false }) as Snapshot) });
     render(<App service={service} />);
@@ -720,8 +733,9 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     const service = serviceFor(snapshot());
     render(<App service={service} />);
 
-    const picker = (await screen.findByLabelText("Stage 4 color")) as HTMLInputElement;
-    expect(picker.value).toBe("#00ffff");
+    fireEvent.click(await screen.findByRole("button", { name: "Stage 4 color" }));
+    const picker = screen.getByRole("textbox", { name: "Hex color" });
+    expect(picker).toHaveValue("#00ffff");
     expect(screen.getByText("Stage colors show on the mouse LED only with Static DPI lighting.")).toBeInTheDocument();
     fireEvent.change(picker, { target: { value: "#123456" } });
 
@@ -1086,14 +1100,14 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     expect(within(effects).getByRole("radio", { name: "Off" })).toBeInTheDocument();
     expect(within(effects).getByRole("radio", { name: "Fixed" })).toBeInTheDocument();
     expect(within(effects).getByRole("radio", { name: "Breathing DPI" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Custom color")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Custom color" })).toBeInTheDocument();
     expect(screen.queryByRole("radio", { name: "#00FF00" })).not.toBeInTheDocument();
     expect(screen.queryByRole("radiogroup", { name: /speed/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 
     await chooseLightingEffect("Breathing");
     await waitFor(() => expect(service.StageLighting).toHaveBeenCalledWith({ Mode: 0x20, TemplateID: "breathing-green" }));
-    expect(screen.getByLabelText("Custom color")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Custom color" })).toBeInTheDocument();
     expect(screen.queryByRole("radio", { name: /#00FF00|#F95EFE|#007FFF|#00FFFF/ })).not.toBeInTheDocument();
     await chooseLightingEffect("Neon");
     await waitFor(() => expect(service.StageLighting).toHaveBeenCalledWith({ Mode: 0x30, TemplateID: "neon-one" }));
@@ -1108,7 +1122,7 @@ it("requires confirmation before factory reset and reports a reset failure", asy
 
     for (const label of ["Fixed", "Breathing"]) {
       await chooseLightingEffect(label);
-      await waitFor(() => expect(screen.getByLabelText("Custom color")).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByRole("button", { name: "Custom color" })).toBeInTheDocument());
       expect(screen.queryByRole("group", { name: "Lighting color" })).not.toBeInTheDocument();
       expect(document.querySelectorAll("input[name='lighting-color']")).toHaveLength(0);
     }
@@ -1118,7 +1132,7 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     const service = serviceFor(snapshot());
     const { container } = render(<App service={service} />);
 
-    await screen.findByLabelText("Custom color");
+    await screen.findByRole("button", { name: "Custom color" });
     const lighting = container.querySelector("#lighting")!;
     expect([...lighting.querySelectorAll("h2, legend, span:not(.sr-only)")].filter((node) => node.textContent === "Lighting color")).toHaveLength(1);
     expect([...lighting.querySelectorAll("h2, legend, span:not(.sr-only)")].filter((node) => node.textContent === "Effect")).toHaveLength(1);
@@ -1128,7 +1142,7 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     const service = serviceFor(snapshot());
     render(<App service={service} />);
 
-    await screen.findByLabelText("Custom color");
+    await screen.findByRole("button", { name: "Custom color" });
     for (const label of ["Off", "Neon", "Color Breathing", "Static DPI", "Breathing DPI"]) {
       await chooseLightingEffect(label);
       await waitFor(() => expect(screen.queryByRole("group", { name: "Lighting color" })).not.toBeInTheDocument());
@@ -1150,18 +1164,18 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     const service = serviceFor(snapshot());
     render(<App service={service} />);
 
-    const picker = await screen.findByLabelText("Custom color") as HTMLInputElement;
-    expect(picker.type).toBe("color");
-    expect(picker.value).toBe("#00ff00");
-    // WebKitGTK does not paint the native color input, so a swatch shows it.
-    expect((picker.parentElement!.querySelector(".lighting-custom-swatch") as HTMLElement).style.backgroundColor).toBe("rgb(0, 255, 0)");
+    const well = await screen.findByRole("button", { name: "Custom color" });
+    expect((well.querySelector("i") as HTMLElement).style.backgroundColor).toBe("rgb(0, 255, 0)");
+    fireEvent.click(well);
+    const picker = screen.getByRole("textbox", { name: "Hex color" });
+    expect(picker).toHaveValue("#00ff00");
     fireEvent.change(picker, { target: { value: "#ff7f00" } });
     await waitFor(() => expect(service.StageLighting).toHaveBeenCalledWith({ Mode: 0x10, TemplateID: "fixed-green", Color: "#FF7F00" }));
 
     await chooseLightingEffect("Breathing");
-    await waitFor(() => expect(screen.getByLabelText("Custom color")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Custom color" })).toBeInTheDocument());
     await chooseLightingEffect("Neon");
-    await waitFor(() => expect(screen.queryByLabelText("Custom color")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Custom color" })).not.toBeInTheDocument());
   });
 
   it("shows a pending custom color in the picker and stages a new one for Breathing", async () => {
@@ -1170,8 +1184,9 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     });
     render(<App service={service} />);
 
-    const picker = await screen.findByLabelText("Custom color") as HTMLInputElement;
-    expect(picker.value).toBe("#123456");
+    fireEvent.click(await screen.findByRole("button", { name: "Custom color" }));
+    const picker = screen.getByRole("textbox", { name: "Hex color" });
+    expect(picker).toHaveValue("#123456");
     expect(document.querySelectorAll("input[name='lighting-color']")).toHaveLength(0);
     fireEvent.change(picker, { target: { value: "#00ffaa" } });
     await waitFor(() => expect(service.StageLighting).toHaveBeenCalledWith({ Mode: 0x20, TemplateID: "breathing-green", Color: "#00FFAA" }));
