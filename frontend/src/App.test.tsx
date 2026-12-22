@@ -738,7 +738,8 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     expect(screen.queryByRole("button", { name: "Stage 4 color" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: "Lighting" }));
     await chooseLightingEffect("Static DPI");
-    fireEvent.click(await screen.findByRole("button", { name: "Stage 4 color" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Stage 4 color" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Stage 4 color" }));
     const picker = screen.getByRole("textbox", { name: "Hex color" });
     expect(picker).toHaveValue("#00ffff");
     fireEvent.change(picker, { target: { value: "#123456" } });
@@ -1169,6 +1170,7 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     render(<App service={service} />);
 
     const well = await screen.findByRole("button", { name: "Custom color" });
+    await waitFor(() => expect(well).toBeEnabled());
     expect((well.querySelector("i") as HTMLElement).style.backgroundColor).toBe("rgb(0, 255, 0)");
     fireEvent.click(well);
     const picker = screen.getByRole("textbox", { name: "Hex color" });
@@ -1188,7 +1190,8 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     });
     render(<App service={service} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Custom color" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Custom color" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Custom color" }));
     const picker = screen.getByRole("textbox", { name: "Hex color" });
     expect(picker).toHaveValue("#123456");
     expect(document.querySelectorAll("input[name='lighting-color']")).toHaveLength(0);

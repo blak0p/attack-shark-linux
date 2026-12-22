@@ -15,7 +15,7 @@ test("Browser draft requires explicit apply on the selected mouse", async ({ pag
   await page.getByRole("menuitem", { name: "Browser" }).click();
   await page.getByRole("button", { name: "Button 7 action" }).press("End");
   await page.getByRole("button", { name: "Button 7 action" }).press("Enter");
-  await expect(page.getByLabel("Remap assignment summary")).toContainText("Button 7: Search");
+  await expect(page.getByRole("button", { name: "Button 7 action" })).toContainText("Search");
   expect(await page.evaluate(() => window.__routingTest.calls.filter((call) => call.operation === "ApplyRemap"))).toEqual([]);
   await page.getByRole("button", { name: "Apply remap" }).click();
   await expect(page.getByRole("status", { name: "Operation status" })).toContainText("Applied");
@@ -33,9 +33,9 @@ test("Browser draft requires explicit apply on the selected mouse", async ({ pag
   expect(await page.evaluate(() => window.__routingTest.remapSnapshot("alpha").Applied.Buttons[6].Action)).toBeNull();
   expect(await page.evaluate(() => window.__routingTest.remapSnapshot("beta").Applied.Buttons[6].Action)).toBe("browser_search");
   await page.getByRole("combobox", { name: "Mouse device" }).selectOption("alpha");
-  await expect(page.getByLabel("Remap assignment summary")).toContainText("Button 7: DPI-");
+  await expect(page.getByRole("button", { name: "Button 7 action" })).toContainText("DPI-");
   await page.getByRole("combobox", { name: "Mouse device" }).selectOption("beta");
-  await expect(page.getByLabel("Remap assignment summary")).toContainText("Button 7: Search");
+  await expect(page.getByRole("button", { name: "Button 7 action" })).toContainText("Search");
 });
 
 test("mock rejects a mismatched product identity even when serial matches", async ({ page }) => {

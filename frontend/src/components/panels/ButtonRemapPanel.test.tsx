@@ -312,9 +312,8 @@ describe("ButtonRemapPanel", () => {
     expect(within(otherDialog).getByLabelText("Repeat (1–255)")).toHaveValue(5);
     fireEvent.click(within(otherDialog).getByRole("button", { name: "Cancel" }));
 
-    const summary = screen.getByLabelText("Remap assignment summary").textContent;
-    expect(summary).toContain("Button 6: Macro One × 2");
-    expect(summary).toContain("Button 7: Macro Two × 5");
+    expect(screen.getByRole("button", { name: "Button 6 action" })).toHaveTextContent("Macro One × 2");
+    expect(screen.getByRole("button", { name: "Button 7 action" })).toHaveTextContent("Macro Two × 5");
   });
 
   it("switches a button from a macro back to an ordinary action and clears macro", () => {
@@ -349,9 +348,9 @@ describe("ButtonRemapPanel", () => {
     expect(onApply).not.toHaveBeenCalled(); expect(onDiscard).not.toHaveBeenCalled();
   });
 
-  it("shows overlay in summary and reports partial transport when upload fails", () => {
+  it("shows the assigned macro and reports partial transport when upload fails", () => {
     render(<ButtonRemapPanel remap={{ ...remap, MacroPending: { ID: "click", Name: "Saved click", Button: 6, Repeat: 2, Events: [] }, MacroProgress: { Assignment: 2, Upload: 1 }, Firmware: "failed" } as never} ready onStage={vi.fn()} />);
-    expect(screen.getByLabelText("Remap assignment summary")).toHaveTextContent("Button 6: Saved click × 2");
+    expect(screen.getByRole("button", { name: "Button 6 action" })).toHaveTextContent("Saved click × 2");
     expect(screen.getByRole("status")).toHaveTextContent(/partial|unknown/i);
     expect(screen.getByRole("status")).toHaveTextContent(/playback.*unverified/i);
   });
@@ -387,7 +386,7 @@ describe("ButtonRemapPanel", () => {
     expect(screen.getByText(/Button 7 \(DPI-\)/)).toBeInTheDocument();
   });
 
-  it("stages Basic choices without applying and shows the complete confirmation summary", () => {
+  it("stages Basic choices without applying and shows every current assignment", () => {
     const onStage = vi.fn();
     const onApply = vi.fn();
     render(<ButtonRemapPanel remap={{ ...remap, Firmware: "pending" }} ready onStage={onStage} onApply={onApply} />);
@@ -397,7 +396,7 @@ describe("ButtonRemapPanel", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Fire" }));
     expect(onStage).toHaveBeenCalledWith(1, "fire");
     expect(onApply).not.toHaveBeenCalled();
-    expect(screen.getByLabelText("Remap assignment summary")).toHaveTextContent("Button 1: Left, Button 2: Right, Button 3: Middle, Button 4: Forward, Button 5: Backward, Button 6: DPI+, Button 7: DPI-");
+    expect([1, 2, 3, 4, 5, 6, 7].map((n) => screen.getByRole("button", { name: `Button ${n} action` }).textContent)).toEqual(["Left", "Right", "Middle", "Forward", "Backward", "DPI+", "DPI-"]);
     expect(screen.getByRole("status")).toHaveTextContent("draft pending confirmation");
   });
 

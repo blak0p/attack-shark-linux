@@ -281,13 +281,9 @@
     "someUnsendable": "Algunas macros no se pueden enviar. Mira los detalles en Macros.",
     "button": "Botón {{n}}",
     "buttonAction": "Acción del botón {{n}}",
-    "summary": "Resumen de asignaciones",
-    "summaryLabel": "Resumen de asignaciones de botones",
-    "summaryItem": "Botón {{n}}: {{label}}",
     "discard": "Descartar cambios",
     "apply": "Aplicar reasignación",
     "residualTitle": "Se conserva el progreso previo del envío de macros; la reproducción y la persistencia en el dispositivo no están verificadas.",
-    "deviceDetails": "Detalles del dispositivo",
     "status": {
       "label": "Estado de la reasignación de botones",
       "confirmed": "Reasignación y envío de macros confirmados. La reproducción y la persistencia en el dispositivo no están verificadas.",

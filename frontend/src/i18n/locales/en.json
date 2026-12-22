@@ -280,13 +280,9 @@
     "someUnsendable": "Some macros cannot be sent. See Macros for details.",
     "button": "Button {{n}}",
     "buttonAction": "Button {{n}} action",
-    "summary": "Assignment summary",
-    "summaryLabel": "Remap assignment summary",
-    "summaryItem": "Button {{n}}: {{label}}",
     "discard": "Discard remap",
     "apply": "Apply remap",
     "residualTitle": "Previous macro transport progress retained; playback and device persistence unverified.",
-    "deviceDetails": "Device details",
     "status": {
       "label": "Button remapping status",
       "confirmed": "Remap and macro transport confirmed. Playback and device persistence unverified.",

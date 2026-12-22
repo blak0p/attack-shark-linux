@@ -89,8 +89,6 @@ function Leaders() {
           <g key={index} data-lead={index + 1}>
             <path className="halo" d={route} />
             <path d={route} />
-            {(index === 3 || index === 4) && <rect x={x - 4} y={anchorY - 21} width="8" height="42" rx="4"
-              transform={`rotate(${index === 3 ? 3 : 6} ${x} ${anchorY})`} />}
             <circle cx={x} cy={anchorY} r="4.5" />
           </g>
         );
@@ -133,7 +131,7 @@ function MacroAssignmentDialog({ button, initialID, initialRepeat, initialMode, 
   }, []);
 
   return (
-    <dialog ref={dialogRef} className="macro-assignment-dialog card" aria-labelledby={titleID}
+    <dialog ref={dialogRef} className="macro-assignment-dialog" aria-labelledby={titleID}
       onCancel={(event) => { event.preventDefault(); onCancel(); }}
       onKeyDown={(event) => {
         event.stopPropagation();
@@ -350,17 +348,8 @@ export function ButtonRemapPanel({
         document.body,
       )}
 
-      <div className="remap-extras">
-      <details className="group"><summary>{t("remap.summary")}</summary>
-      <p aria-label={t("remap.summaryLabel")} className="hint">
-        {remap.Pending.Buttons.map(
-          (button) =>
-            t("remap.summaryItem", { n: button.Button, label: assignmentLabel(button) })
-        ).join(", ")}
-      </p>
-      </details>
-      {(!feedbackManaged || macroTransport) && <details className="group" open={!feedbackManaged}><summary>{t("remap.deviceDetails")}</summary>
-      <div className="status" role="status" aria-label={t("remap.status.label")}>
+      {/* The app reports results as toasts, so there the detailed status is only announced. */}
+      {(!feedbackManaged || macroTransport) && <div className={feedbackManaged ? "sr-only" : "status"} role="status" aria-label={t("remap.status.label")}>
         {macroTransport
           ? remap.Firmware === "success"
             ? draftMatchesApplied
@@ -379,9 +368,7 @@ export function ButtonRemapPanel({
               {remap.Error.Code && feedbackFor && <>: <span role="alert">{feedbackFor(remap.Error.Code)}</span></>}
             </>
           : t("remap.status.pending")}
-      </div>
-      </details>}
-      </div>
+      </div>}
 
       <div className="remap-foot">
         <p aria-live="polite">{t(draftMatchesApplied ? "remap.noPending" : "remap.draftPending")}</p>

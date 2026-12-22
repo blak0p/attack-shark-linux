@@ -287,7 +287,7 @@ for (const width of [1280, 620]) {
       const bounds = await selector.boundingBox();
       expect(bounds!.x).toBeGreaterThanOrEqual(0);
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
-      const draft = await page.getByLabel("Remap assignment summary").textContent();
+      const draft = await page.getByRole("button", { name: "Button 7 action", exact: true }).textContent();
       const dialog = await openMacro(page, button);
       const modalBounds = await dialog.boundingBox();
       expect(modalBounds!.x).toBeGreaterThanOrEqual(0);
@@ -331,12 +331,12 @@ for (const width of [1280, 620]) {
       else await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
       await expect(dialog).not.toBeVisible();
       await expect(selector).toBeFocused();
-      expect(await page.getByLabel("Remap assignment summary").textContent()).toBe(draft);
+      expect(await page.getByRole("button", { name: "Button 7 action", exact: true }).textContent()).toBe(draft);
       expect(await page.evaluate(() => window.__routingTest.calls)).toEqual([]);
     }
     expect(await page.locator("#remapping-card").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     await assignMacro(page, 6, saved.name, 2);
-    await expect(page.getByLabel("Remap assignment summary")).toContainText("Saved shortcut × 2");
+    await expect(page.getByRole("button", { name: "Button 6 action", exact: true })).toContainText("Saved shortcut × 2");
     const staged = await page.evaluate(() => window.__routingTest.remapSnapshot("alpha")?.MacroPending);
     expect(staged).toMatchObject({ ID: saved.id, Name: saved.name, Events: saved.events, Button: 6, Repeat: 2 });
     expect(await page.evaluate(() => window.__routingTest.calls.map((call) => call.operation))).toEqual(["StageMacroAssignment"]);
@@ -362,16 +362,16 @@ test("saved macro stages one device overlay, discards locally and reports confir
   await page.getByRole("menuitem", { name: "Basic", exact: true }).click();
   await page.getByRole("menuitem", { name: "Fire", exact: true }).click();
   await assignMacro(page, 7, "Left pair", 255);
-  await expect(page.getByLabel("Remap assignment summary")).toContainText("Button 7: Left pair × 255");
-  await expect(page.getByLabel("Remap assignment summary")).toContainText("Button 4: Fire");
+  await expect(page.getByRole("button", { name: "Button 7 action", exact: true })).toContainText("Left pair × 255");
+  await expect(page.getByRole("button", { name: "Button 4 action", exact: true })).toContainText("Fire");
   expect(await page.evaluate(() => window.__routingTest.calls.filter((call) => call.operation === "ApplyRemap"))).toEqual([]);
   await page.getByRole("button", { name: "Discard remap" }).click();
-  await expect(page.getByLabel("Remap assignment summary")).toContainText("Button 7: DPI-");
+  await expect(page.getByRole("button", { name: "Button 7 action", exact: true })).toContainText("DPI-");
   await assignMacro(page, 7, "Left pair", 255);
   await page.getByRole("combobox", { name: "Mouse device" }).selectOption("beta");
-  await expect(page.getByLabel("Remap assignment summary")).not.toContainText("Left pair");
+  await expect(page.getByRole("button", { name: "Button 7 action", exact: true })).not.toContainText("Left pair");
   await page.getByRole("combobox", { name: "Mouse device" }).selectOption("alpha");
-  await expect(page.getByLabel("Remap assignment summary")).toContainText("Left pair × 255");
+  await expect(page.getByRole("button", { name: "Button 7 action", exact: true })).toContainText("Left pair × 255");
   await page.getByRole("button", { name: "Apply remap" }).click();
   await expect(page.getByLabel("Button remapping status")).toContainText("transport confirmed");
   await expect(page.getByLabel("Button remapping status")).toContainText("Playback and device persistence unverified");
@@ -380,15 +380,15 @@ test("saved macro stages one device overlay, discards locally and reports confir
   expect(applied?.Events).toEqual(["mouse_back", "mouse_forward"].flatMap((type) =>
     ["down", "up"].map((action) => ({ type, action, delay_ms: 0 }))));
   await assignMacro(page, 6, "Left pair", 255);
-  await expect(page.getByLabel("Remap assignment summary")).toContainText("Button 7: Left pair × 255");
+  await expect(page.getByRole("button", { name: "Button 7 action", exact: true })).toContainText("Left pair × 255");
   await page.evaluate(() => window.__routingTest.failNextApply());
   await page.getByRole("button", { name: "Apply remap" }).click();
   await expect(page.getByLabel("Button remapping status")).toContainText("partial or unknown");
-  await expect(page.getByLabel("Remap assignment summary")).toContainText("Button 6: Left pair × 255");
+  await expect(page.getByRole("button", { name: "Button 6 action", exact: true })).toContainText("Left pair × 255");
   await page.getByRole("button", { name: "Button 6 action" }).click();
   await page.getByRole("menuitem", { name: "Basic", exact: true }).click();
   await page.getByRole("menuitem", { name: "Fire", exact: true }).click();
-  await expect(page.getByLabel("Remap assignment summary")).toContainText("Button 6: Fire");
+  await expect(page.getByRole("button", { name: "Button 6 action", exact: true })).toContainText("Fire");
   expect(await page.evaluate(() => window.__routingTest.remapSnapshot("alpha")?.MacroDrafts?.[6])).toBeUndefined();
   expect(await page.evaluate(() => window.__routingTest.remapSnapshot("alpha")?.MacroDrafts?.[7]?.Name)).toBe("Left pair");
   await page.getByRole("button", { name: "Button 7 action" }).click();
@@ -402,7 +402,7 @@ test("saved macro stages one device overlay, discards locally and reports confir
   expect(ordinarySnapshot?.MacroApplied).toBeNull();
   expect(ordinarySnapshot?.MacroProgress).toEqual({ Assignment: 2, Upload: 1 });
   await page.getByRole("button", { name: "Discard remap" }).click();
-  await expect(page.getByLabel("Remap assignment summary")).not.toContainText("Left pair");
+  await expect(page.getByRole("button", { name: "Button 7 action", exact: true })).not.toContainText("Left pair");
   const applies = await page.evaluate(() => window.__routingTest.calls.filter((call) => call.operation === "ApplyRemap"));
   expect(applies).toHaveLength(3);
   expect(applies.every((call) => call.destination.Serial === "alpha" && call.config?.Buttons.length === 7)).toBe(true);
@@ -461,7 +461,7 @@ for (const mode of [1, 2] as const) {
     expect(await page.evaluate(() => window.__routingTest.calls)).toEqual([]);
     await dialog.getByRole("button", { name: "Confirm", exact: true }).click();
     await expect(dialog).not.toBeVisible();
-    await expect(page.getByLabel("Remap assignment summary")).toContainText(label);
+    await expect(page.getByRole("button", { name: "Button 6 action", exact: true })).toContainText(label);
     expect(await page.evaluate(() => window.__routingTest.remapSnapshot("alpha")?.MacroPending)).toMatchObject({ Mode: mode, Repeat: 1, Button: 6 });
     expect(await page.evaluate(() => window.__routingTest.calls.map((call) => call.operation))).toEqual(["StageMacroAssignment"]);
     const reopened = await openMacro(page, 6);

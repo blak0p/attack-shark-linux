@@ -64,7 +64,8 @@ describe("Spanish rendering of the remap panel", () => {
     expect(screen.getByRole("heading", { name: "Reasignación de botones" })).toBeInTheDocument();
     expect(screen.getByText("Botón 1")).toBeInTheDocument();
     expect(screen.getAllByText("Izquierdo").length).toBeGreaterThan(0);
-    expect(screen.getByLabelText("Resumen de asignaciones de botones")).toHaveTextContent("Botón 1: Izquierdo, Botón 2: Predeterminado");
+    expect(screen.getByRole("button", { name: "Acción del botón 1" })).toHaveTextContent("Izquierdo");
+    expect(screen.getByRole("button", { name: "Acción del botón 2" })).toHaveTextContent("Predeterminado");
     expect(screen.getByRole("status", { name: "Estado de la reasignación de botones" })).toHaveTextContent("Reasignación de botones aplicada");
   });
 });
