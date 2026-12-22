@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "./i18n";
 import { GamesAvailableContext, type WorkspaceViewId } from "./components/workspace/workspace-view-context";
 import { GamesPanel } from "./components/games/GamesPanel";
 import { useDesktopWorkspace } from "./hooks/useDesktopWorkspace";
 import { useMacroLibrary } from "./hooks/useMacroLibrary";
-import type { DesktopService, Device, DeviceInfo, LightingEffect } from "./desktop-contract";
+import type { DesktopService, Device, DeviceInfo } from "./desktop-contract";
 import { WorkspaceShell } from "./components/workspace/WorkspaceShell";
 import { WorkspaceView } from "./components/workspace/WorkspaceView";
 import { ProfileControls } from "./components/profiles/ProfileControls";
@@ -16,8 +16,9 @@ import { PollingPanel } from "./components/panels/PollingPanel";
 import { PowerSettingsPanel } from "./components/panels/PowerSettingsPanel";
 import { SleepPanel } from "./components/panels/SleepPanel";
 import { MouseFeaturesPanel } from "./components/panels/MouseFeaturesPanel";
-import { LightingPanel } from "./components/panels/LightingPanel";
-import { LightingEffectSelect } from "./components/panels/LightingEffectSelect";
+import { LightingPanel, lightingColor, lightingSpeed } from "./components/panels/LightingPanel";
+import { usePressedButtons } from "./components/workspace/usePressedButtons";
+import { DeviceSectionContext } from "./components/workspace/device-section-context";
 import { ButtonRemapPanel } from "./components/panels/ButtonRemapPanel";
 import { DeviceStatusPanel } from "./components/panels/DeviceStatusPanel";
 import { ResetPanel } from "./components/panels/ResetPanel";
@@ -44,19 +45,6 @@ const feedbackFor = (code: string) =>
     : code === "stale_binding"
     ? i18n.t("errors.stale_binding")
     : code.replaceAll("_", " ");
-type LightingSlot = { label: string; color: string; templateID: string };
-
-// Only capture-backed templates are selectable, so only those are shown.
-const lightingSlots = (effect: LightingEffect | undefined): LightingSlot[] =>
-  (effect?.ColorTemplates ?? []).map((template) => ({
-    label: template.CSSColor,
-    color: template.CSSColor,
-    templateID: template.TemplateID,
-  }));
-
-const speedFill = (index: number, count: number) =>
-  count > 1 ? `${Math.round((index / (count - 1)) * 100)}%` : "0%";
-
 export function App({ service }: { service: DesktopService }) {
   const { t } = useTranslation();
   const { model, actions } = useDesktopWorkspace(service);
@@ -103,6 +91,8 @@ export function App({ service }: { service: DesktopService }) {
     snapshot?.Error.Code !== "device_disconnected" && snapshot?.Error.Code !== "permission_denied";
   const assignmentScope = useMemo(() => ({ service, selectedBinding, assignmentAvailable }), [service, selectedBinding, assignmentAvailable]);
 
+  const pressed = usePressedButtons(remap, snapshot?.ObservedStage);
+
   const macroWorkspace = (
     <WorkspaceView key="macros" id="macros" title={t("nav.macros")}>
       <MacroManagerPanel service={service} library={macroLibrary} feedbackManaged />
@@ -116,9 +106,9 @@ export function App({ service }: { service: DesktopService }) {
 
   if (!snapshot) return (
     <GamesAvailableContext.Provider value={gamesAvailable}>
-    <WorkspaceShell feedback={feedback} activeView={activeView} onNavigate={setActiveView} deviceName={deviceName} deviceSubtitle={t("app.wirelessSubtitle")}
-      titlebar={<TopBar subtitle={deviceName} center={<ProfileControls service={service} scope={selectedBinding} disabled refresh={actions.refreshProfilesWorkspace} onBusy={setProfileBusy} />} />}
-      connectionStatus={<p className="connection offline">{t("app.connecting")}</p>}>
+    <WorkspaceShell feedback={feedback} activeView={activeView} onNavigate={setActiveView} scene={{ pressed }}
+      titlebar={<TopBar subtitle={deviceName} status={<p className="connection offline">{t("app.connecting")}</p>}
+        center={<ProfileControls service={service} scope={selectedBinding} disabled refresh={actions.refreshProfilesWorkspace} onBusy={setProfileBusy} />} />}>
       {macroWorkspace}
       <WorkspaceView id="performance" title={t("nav.performance")}><div aria-busy="true" /></WorkspaceView>
     </WorkspaceShell>
@@ -146,30 +136,40 @@ export function App({ service }: { service: DesktopService }) {
     snapshot.Applied.Colors && snapshot.Applied.Colors[index]
       ? `rgb(${snapshot.Applied.Colors[index].join(", ")})`
       : null;
-  const lightingEffect = lighting?.Effects.find(
-    (effect) => effect.Mode === lighting.Pending.Mode
-  );
-  const speedIndex = Math.max(
-    0,
-    lightingEffect?.SpeedVariants.findIndex(
-      (variant) => variant.TemplateID === lighting.Pending.TemplateID
-    ) ?? 0
-  );
-  const slots = lightingSlots(lightingEffect);
-  const customColor = lightingEffect?.CustomColor === true;
-  // Effects that accept any color show only the picker; presets are redundant.
-  const presetSlots = customColor ? [] : slots;
-  const pickerColor = (
-    lighting?.Pending.Color ??
-    slots.find((slot) => slot.templateID === lighting?.Pending.TemplateID)?.color ??
-    slots[0]?.color ??
-    "#ffffff"
-  ).toLowerCase();
-  const hasSpeed = !!lightingEffect && lightingEffect.SpeedVariants.length > 1;
+  const sceneColors = stages.map(({ index }) => {
+    const color = (pending.Colors ?? snapshot.Applied.Colors)?.[index];
+    return color ? `#${color.map((byte) => byte.toString(16).padStart(2, "0")).join("")}` : "#ffffff";
+  });
+  const scene = {
+    pressed,
+    stageColors: sceneColors,
+    activeStage: stages.findIndex(({ index }) => index === activeIndex),
+    lighting: lighting ? { mode: lighting.Pending.Mode, color: lightingColor(lighting), speed: lightingSpeed(lighting) } : undefined,
+  };
   const eligibleDevices = inventory?.Devices.filter((device) => device.Eligible) ?? [];
 
+  const connectionStatusElement = (
+    <div
+      id="device"
+      aria-live="polite"
+      className={`connection${connected ? "" : " offline"}`}
+    >
+      <b className={connected ? "sr-only" : undefined}>
+        <span className={`dot${connected ? "" : " offline"}`} aria-hidden="true" />
+        {connected ? t("shell.available") : t("app.deviceUnavailable")}
+      </b>
+      {snapshot.Battery == null ? <span>{t("app.batteryUnavailable")}</span> : (
+        <span className="battery">
+          <span className="battery-cell" aria-hidden="true"><i style={{ width: `${snapshot.Battery}%` }} /></span>
+          <span className="sr-only">{t("app.battery", { percent: snapshot.Battery })}</span>
+          <span aria-hidden="true">{snapshot.Battery}%</span>
+        </span>
+      )}
+    </div>
+  );
+
   const titlebarElement = (
-    <TopBar subtitle={deviceName} center={
+    <TopBar subtitle={deviceName} status={connectionStatusElement} center={
       <ProfileControls service={service} scope={selectedBinding} disabled={!ready} refresh={actions.refreshProfilesWorkspace} onBusy={setProfileBusy} />}>
       {eligibleDevices.length > 1 && (
         <label className="titlebar-device">
@@ -195,20 +195,6 @@ export function App({ service }: { service: DesktopService }) {
     </TopBar>
   );
 
-  const connectionStatusElement = (
-    <div
-      id="device"
-      aria-live="polite"
-      className={`connection${connected ? "" : " offline"}`}
-    >
-      <b>
-        <span className={`dot${connected ? "" : " offline"}`} aria-hidden="true" />
-        {connected ? t("shell.available") : t("app.deviceUnavailable")}
-      </b>
-      <span>{snapshot.Battery == null ? t("app.batteryUnavailable") : t("app.battery", { percent: snapshot.Battery })}</span>
-    </div>
-  );
-
   return (
     <GamesAvailableContext.Provider value={gamesAvailable}>
     <WorkspaceShell
@@ -216,10 +202,8 @@ export function App({ service }: { service: DesktopService }) {
       onNavigate={setActiveView}
       busy={automaticApplyBusy || profileBusy}
       feedback={feedback}
-      deviceName={deviceName}
-      deviceSubtitle={t("app.wirelessSubtitle")}
+      scene={scene}
       titlebar={titlebarElement}
-      connectionStatus={connectionStatusElement}
     >
       {macroWorkspace}
       {unifiedUpdates
@@ -277,123 +261,12 @@ export function App({ service }: { service: DesktopService }) {
         title={t("nav.lighting")}
       >
         {lighting && (
-          <LightingPanel>
-            <article className="card">
-              <h2 id="lighting-title">{t("lighting.effect")}</h2>
-              <label className="lighting-effect-select">
-                <span className="sr-only">{t("lighting.effect")}</span>
-                <LightingEffectSelect
-                  effects={lighting.Effects}
-                  value={lighting.Pending.Mode}
-                  disabled={!ready}
-                  onChange={(effect) =>
-                    actions.stageLighting({
-                      Mode: effect.Mode,
-                      TemplateID: effect.DefaultTemplateID,
-                    })
-                  }
-                />
-              </label>
-            </article>
-
-            {(presetSlots.length > 0 || hasSpeed || customColor) && (
-            <article className="card">
-              {(presetSlots.length > 0 || customColor) && <h2 id="lighting-color-title">{t("lighting.color")}</h2>}
-
-              {lightingEffect && hasSpeed && (
-                <div className="range-row" style={{ marginBottom: 14 }}>
-                  <span>{t("lighting.speed", { label: lightingEffect.Label })}</span>
-                  <input
-                    type="range"
-                    aria-label={t("lighting.speed", { label: lightingEffect.Label })}
-                    min={0}
-                    max={lightingEffect.SpeedVariants.length - 1}
-                    step={1}
-                    value={speedIndex}
-                    disabled={!ready}
-                    style={
-                      {
-                        "--fill": speedFill(speedIndex, lightingEffect.SpeedVariants.length),
-                      } as CSSProperties
-                    }
-                    onChange={(event) => {
-                      const variant =
-                        lightingEffect.SpeedVariants[Number(event.target.value)];
-                      if (variant)
-                        actions.stageLighting({
-                          Mode: lightingEffect.Mode,
-                          TemplateID: variant.TemplateID,
-                        });
-                    }}
-                  />
-                  <span>
-                    {speedIndex + 1} / {lightingEffect.SpeedVariants.length}
-                  </span>
-                </div>
-              )}
-
-              {presetSlots.length > 0 && (
-              <fieldset className="lighting-colors" disabled={!ready} aria-labelledby="lighting-color-title">
-                <div
-                  className="lighting-options"
-                  role="radiogroup"
-                  aria-labelledby="lighting-color-title"
-                >
-                  {presetSlots.map((slot, index) => (
-                    <label
-                      className="lighting-option"
-                      key={`${slot.label}-${index}`}
-                    >
-                      <input
-                        type="radio"
-                        name="lighting-color"
-                        aria-label={slot.label}
-                        checked={!lighting?.Pending.Color && lighting?.Pending.TemplateID === slot.templateID}
-                        onChange={() =>
-                          lightingEffect &&
-                          actions.stageLighting({
-                            Mode: lightingEffect.Mode,
-                            TemplateID: slot.templateID,
-                          })
-                        }
-                      />
-                      <span
-                        className="lighting-color-swatch"
-                        aria-hidden="true"
-                        style={{ backgroundColor: slot.color }}
-                      />
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              )}
-
-              {lightingEffect && customColor && (
-                <label className="lighting-custom-color">
-                  <span>{t("lighting.customColor")}</span>
-                  <span className="lighting-custom-picker">
-                  {/* WebKitGTK does not paint the native color input, so a swatch shows it. */}
-                  <span className="lighting-custom-swatch" aria-hidden="true" style={{ backgroundColor: pickerColor }} />
-                  <input
-                    type="color"
-                    aria-label={t("lighting.customColor")}
-                    value={pickerColor}
-                    disabled={!ready}
-                    onChange={(event) =>
-                      actions.stageLighting({
-                        Mode: lightingEffect.Mode,
-                        TemplateID: lightingEffect.DefaultTemplateID,
-                        Color: event.target.value.toUpperCase(),
-                      })
-                    }
-                  />
-                  </span>
-                </label>
-              )}
-            </article>
-            )}
-
-          </LightingPanel>
+          <LightingPanel
+            lighting={lighting}
+            ready={ready}
+            onStageLighting={actions.stageLighting}
+            stage={{ stages, activeIndex, colorFor, onSelectStage: actions.selectStage, stageColor, onStageColor: actions.stageColor }}
+          />
         )}
       </WorkspaceView>
 
@@ -467,6 +340,9 @@ export function App({ service }: { service: DesktopService }) {
         id="device"
         title={t("nav.device")}
       >
+        <DeviceSectionContext value={{ deviceName, connected, updates: unifiedUpdates ? {
+          info: model.unifiedUpdate, checking: !!model.updateChecking, applying: updateApplying, onCheck: () => actions.checkUpdates?.(),
+        } : undefined }}>
         <div className="stack">
           <DeviceStatusPanel
             applicationVersion={applicationVersion}
@@ -514,6 +390,7 @@ export function App({ service }: { service: DesktopService }) {
             onCancel={actions.cancelReset}
           />
         </div>
+        </DeviceSectionContext>
       </WorkspaceView>
 
 

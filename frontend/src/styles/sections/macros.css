@@ -1,0 +1,4 @@
+/* Macros: placement beside the mouse; the manager's own styles live with its component. */
+@media (min-width: 960px) and (min-height: 700px) {
+  #workspace-view-macros > :not(dialog) { margin-left: 230px; }
+}

@@ -1,0 +1,27 @@
+/* Button remapping. One action selector per button; macro edits stay in the modal until Confirm. */
+.binding { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--hair); }
+.binding:first-of-type { border-top: 0; }
+.binding b { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.binding span { display: block; color: var(--text); font-size: 14px; font-weight: 600; }
+#remapping-card { padding-top: 0; border: 0; }
+#remapping-card > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#remapping-card .remap-binding { flex-wrap: wrap; }
+.remap-button-controls { width: 180px; max-width: 100%; min-width: 0; }
+.remap-button-controls .gnome-select-wrapper, .remap-button-controls .select { width: 100%; }
+.macro-assignment-dialog { width: min(440px, calc(100vw - 48px)); max-height: calc(100vh - 48px); padding: 22px 24px; overflow: auto; }
+.macro-assignment-dialog .gnome-select-popup { max-width: min(360px, calc(100vw - 48px)); }
+.macro-assignment-dialog .gnome-select-option { white-space: normal; }
+.macro-assignment-dialog form { display: grid; gap: 18px; }
+.macro-assignment-dialog h2 { margin: 0; font-size: 19px; }
+.macro-assignment-dialog label { display: grid; gap: 6px; color: var(--muted); }
+.macro-assignment-dialog .select, .macro-assignment-dialog .input { width: 100%; min-width: 0; }
+
+@media (min-width: 960px) and (min-height: 700px) {
+  #workspace-view-remapping #remapping-card { width: 300px; margin-left: auto; padding-bottom: 0; }
+  #workspace-view-remapping .remap-button-controls { width: 150px; }
+}
+
+@media (max-width: 760px) {
+  #remapping-card .remap-binding { align-items: stretch; }
+  .remap-button-controls { width: 100%; }
+}

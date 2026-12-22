@@ -136,7 +136,7 @@ async function selectDialogOption(dialog: Locator, field: string, name: string) 
   await dialog.getByRole("button", { name: field, exact: true }).click();
   const menu = dialog.getByRole("menu", { name: `${field} categories`, exact: true });
   await expect(menu).toBeVisible();
-  await expect(menu).toHaveCSS("background-color", "rgb(57, 58, 54)");
+  await expect(menu).toHaveCSS("background-color", "rgb(18, 19, 21)");
   // A body portal is inert behind a native modal; the popup must be in its top layer.
   expect(await menu.evaluate((element) => !!element.closest("dialog[open]"))).toBe(true);
   await menu.getByRole("menuitem", { name, exact: true }).click();

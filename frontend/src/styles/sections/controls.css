@@ -1,0 +1,8 @@
+/* Controls: sensor features and key response time. */
+#workspace-view-controls > .card { padding: 0; border: 0; }
+
+@media (min-width: 960px) and (min-height: 700px) {
+  #workspace-view-controls > :is(.heading, .card) { margin-left: 358px; }
+  #workspace-view-controls > .heading { margin-top: 4px; }
+  #workspace-view-controls .row { min-height: 62px; }
+}

@@ -51,7 +51,6 @@
     "device": "Device"
   },
   "shell": {
-    "subtitle": "Gaming Mouse",
     "available": "Device available",
     "viaReceiver": "Connected via receiver"
   },
@@ -100,7 +99,6 @@
   "app": {
     "serial": "Serial {{serial}}",
     "unavailable": "unavailable",
-    "wirelessSubtitle": "Wireless Gaming Mouse",
     "connecting": "Connecting…",
     "mouseDevice": "Mouse device",
     "selectMouse": "Select a mouse",
@@ -119,7 +117,19 @@
     "customColor": "Custom color",
     "speed": "{{label}} speed",
     "effectSelect": "Lighting effect",
-    "selectEffect": "Select effect"
+    "selectEffect": "Select effect",
+    "slow": "Slow",
+    "medium": "Medium",
+    "fast": "Fast",
+    "notes": {
+      "off": "The mouse light is off.",
+      "fixed": "One steady color.",
+      "breathing": "The chosen color fades in and out.",
+      "staticDpi": "The LED takes the color of the active DPI stage. Pick a stage on the light strip.",
+      "neon": "The mouse cycles through its own colors.",
+      "colorBreathing": "The mouse fades through its own colors.",
+      "breathingDpi": "The active stage color fades in and out. Pick a stage on the light strip."
+    }
   },
   "errors": {
     "permission_denied": "Permission denied. Configure udev access for the hidraw device, then reconnect the mouse.",
@@ -142,7 +152,11 @@
     "stageDpi": "Stage {{n}} DPI",
     "adjusted": "Adjusted to {{dpi}} DPI",
     "stageColor": "Stage {{n}} color",
-    "stageColorHint": "Stage colors show on the mouse LED only with Static DPI lighting."
+    "stageColorHint": "Stage colors show on the mouse LED only with Static DPI lighting.",
+    "stageOf": "Stage {{n}} of {{total}}",
+    "decrease": "Decrease by 50 DPI",
+    "increase": "Increase by 50 DPI",
+    "wheelHint": "Roll the wheel to set this stage in steps of 50. Pick a stage on the light strip."
   },
   "polling": {
     "title": "Polling rate",
@@ -150,7 +164,8 @@
     "failed": "Polling change failed",
     "applied": "Applied {{rate}} Hz",
     "notSaved": "Polling preference was not saved.",
-    "retry": "Retry polling persistence"
+    "retry": "Retry polling persistence",
+    "interval": "Reports every {{ms}} ms."
   },
   "power": {
     "title": "Key response time",
@@ -159,7 +174,8 @@
     "failed": "Key response time change failed",
     "applied": "Applied {{ms}} ms",
     "notSaved": "Key response time was not saved.",
-    "retry": "Retry key response persistence"
+    "retry": "Retry key response persistence",
+    "hint": "Lower responds faster; higher avoids accidental double clicks. 2 to 25 ms."
   },
   "sleep": {
     "title": "Normal sleep",
@@ -171,7 +187,9 @@
     "failed": "Normal sleep application failed",
     "applied": "Applied {{minutes}} minutes",
     "notSaved": "Sleep preference was not saved.",
-    "retry": "Retry sleep persistence"
+    "retry": "Retry sleep persistence",
+    "range": "0.5 to 60 minutes without use.",
+    "minutesShort": "{{minutes}} min"
   },
   "reset": {
     "title": "Reset to factory",
@@ -190,7 +208,8 @@
     "ripple": "Ripple control",
     "rippleHint": "Reduce jitter",
     "lod": "Lift-off distance",
-    "lodHint": "Tracking height"
+    "lodHint": "Tracking height",
+    "subtitle": "How the sensor reads and how long each click waits."
   },
   "status": {
     "title": "Status",
@@ -200,7 +219,9 @@
     "updatesManagedBy": "Managed by {{manager}}",
     "interface": "Interface",
     "battery": "Battery charge",
-    "serial": "Serial identifier"
+    "serial": "Serial identifier",
+    "updatesHint": "Look for a new version and USB permission changes.",
+    "details": "Details"
   },
   "remap": {
     "actions": {
@@ -280,7 +301,21 @@
       "applied": "Button remapping applied",
       "failed": "Button remapping failed",
       "pending": "Remap draft pending confirmation"
-    }
+    },
+    "places": {
+      "1": "Left click",
+      "2": "Right click",
+      "3": "Wheel click",
+      "4": "Front side",
+      "5": "Rear side",
+      "6": "Top, behind wheel",
+      "7": "Lower, behind wheel"
+    },
+    "changed": "Changed",
+    "noPending": "No pending changes",
+    "draftPending": "Remap draft pending confirmation",
+    "notForButton1": "Not for button 1",
+    "pressHint": "Press a button on your mouse to see it here."
   },
   "macro": {
     "keyboardMissing": "Keyboard (missing identity)",
@@ -348,7 +383,10 @@
     "deleteConfirmLabel": "Delete macro confirmation",
     "deleteConfirm": "Delete “{{name}}” from the local library? This cannot be undone.",
     "confirmDelete": "Confirm delete",
-    "events": "{{n}} events"
+    "events": "{{n}} events",
+    "captureReady": "Press Record, then keys or clicks here.",
+    "captureActive": "Press keys or click here.",
+    "emptySequence": "Record keys or clicks, or add a complete click."
   },
   "profiles": {
     "region": "Local profiles",
@@ -447,7 +485,8 @@
       "selected": "Selected:",
       "profile": "Profile",
       "add": "Add"
-    }
+    },
+    "subtitle": "Switch the mouse profile when a game starts and go back when it closes."
   },
   "notices": {
     "dpiApplied": "DPI applied.",

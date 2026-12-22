@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { StageStrip } from "./StageStrip";
 
 export type DpiStage = {
   index: number;
@@ -104,31 +105,17 @@ export function DpiPanel({
         </div>
       </div>
 
-      <div className="stages" role="group" aria-label={t("dpi.activeStage")}>
-        {displayStages.map(({ index, dpi }) => {
-          const isSelected = index === activeIndex;
-          const color = colorFor ? colorFor(index) : null;
-          return (
-            <button
-              key={index}
-              type="button"
-              className={`stage${isSelected ? " selected active" : ""}`}
-              aria-pressed={isSelected}
-              aria-label={isSelected ? t("dpi.stageActive", { n: index + 1 }) : t("dpi.stage", { n: index + 1 })}
-              disabled={!ready}
-              onClick={() => {
-                setDraft(null);
-                setAdjusted(null);
-                onSelectStage?.(index);
-              }}
-              style={{ "--dot-color": color ?? "#3b82f6" } as CSSProperties}
-            >
-              {t("dpi.stage", { n: index + 1 })}
-              <b>{dpi}</b>
-            </button>
-          );
-        })}
-      </div>
+      <StageStrip
+        stages={displayStages}
+        activeIndex={activeIndex}
+        colorFor={colorFor}
+        ready={ready}
+        onSelectStage={(index) => {
+          setDraft(null);
+          setAdjusted(null);
+          onSelectStage?.(index);
+        }}
+      />
 
       {activeStage && (
         <div className="range-row">
@@ -146,7 +133,7 @@ export function DpiPanel({
             style={
               {
                 "--fill": `${position(activeStage.dpi)}%`,
-                "--stage-color": colorFor ? colorFor(activeStage.index) ?? "#3b82f6" : "#3b82f6",
+                "--stage-color": colorFor ? colorFor(activeStage.index) ?? "#ffffff" : "#ffffff",
               } as CSSProperties
             }
           />

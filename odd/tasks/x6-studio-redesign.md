@@ -24,7 +24,7 @@ Delivery: local work-unit commits only; push, PR and merge are the user's decisi
 
 ## Tasks
 
-- T1 [S1 S2 S4 S5 S6 S7] route: worker (context backstop); status: pending. Foundation: tokens, shell, top bar, centered navigation, mouse scene, stage layout, control family, profile controls and overlays, operation feedback, update window. Extract the inline Lighting section of `App.tsx` into `LightingPanel` with no behavior change, and create one CSS file per section under `styles/sections/`.
+- T1 [S1 S2 S4 S5 S6 S7] route: worker (context backstop); status: done (unit 691, e2e 42, build ok; screenshots compared with the mockup). Foundation: tokens, shell, top bar, centered navigation, mouse scene, stage layout, control family, profile controls and overlays, operation feedback, update window. Extract the inline Lighting section of `App.tsx` into `LightingPanel` with no behavior change, and create one CSS file per section under `styles/sections/`.
 - T2 [S1 S2 S4 S5 S6 S7] route: worker, parallel; status: pending. Performance (big editable number, DPI wheel, strip, polling, sleep), Lighting (effect list, color, speed) and Controls.
 - T3 [S1 S3 S4 S5 S6 S7] route: worker, parallel; status: pending. Button remapping with leader lines, plus pressed-button highlight on the scene; Macros.
 - T4 [S1 S4 S5 S6 S7] route: worker, parallel; status: pending. Games (and add-game dialog) and Device (battery gauge, facts, updates, language, inventory, reset).

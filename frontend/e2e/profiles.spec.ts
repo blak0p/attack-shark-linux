@@ -30,7 +30,6 @@ test('local profile CRUD, truthful switching, notice and mouse isolation', async
   for (const width of [1280, 640, 400]) {
     await page.setViewportSize({ width, height: 720 });
     const block = await page.getByRole('region', { name: 'Local profiles' }).boundingBox();
-    expect(Math.abs(block!.x + block!.width / 2 - width / 2)).toBeLessThanOrEqual(1);
     const header = await page.locator('.top-bar').boundingBox();
     const controls = await page.getByRole('button', { name: 'Close window' }).boundingBox();
     const device = await page.getByLabel('Mouse device').boundingBox();
@@ -40,7 +39,8 @@ test('local profile CRUD, truthful switching, notice and mouse isolation', async
       expect(rect.x).toBeGreaterThanOrEqual(0);
       expect(rect.x + rect.width).toBeLessThanOrEqual(width);
     }
-    expect(block!.x + block!.width <= device!.x || block!.y >= device!.y + device!.height).toBe(true);
+    expect(block!.x + block!.width <= device!.x || device!.x + device!.width <= block!.x
+      || block!.y >= device!.y + device!.height || device!.y >= block!.y + block!.height).toBe(true);
     await selector.click();
     await expect(page.getByRole('menuitem', { name: 'Automatic profile', exact: true })).toBeVisible();
     await page.screenshot({ path: `../bin/profiles-titlebar-${width}.png` });

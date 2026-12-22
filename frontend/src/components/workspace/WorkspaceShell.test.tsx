@@ -49,30 +49,30 @@ describe("WorkspaceShell", () => {
     expect(screen.getByRole("link", { name: "Games" })).toHaveAttribute("data-view", "games");
   });
 
-  it("renders the GNOME navigation rail with 5 section items and glyphs", () => {
+  it("renders the centered navigation with its section links and no glyphs", () => {
     render(<WorkspaceShell><WorkspaceView id="performance" title="Performance"><button>Primary control</button></WorkspaceView></WorkspaceShell>);
 
-    expect(screen.getByRole("link", { name: "Performance" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Lighting" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Controls" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Button remapping" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Device" })).toBeInTheDocument();
-    expect(screen.getByText("◉")).toBeInTheDocument();
-    expect(screen.getByText("☼")).toBeInTheDocument();
-    expect(screen.getByText("⌁")).toBeInTheDocument();
-    expect(screen.getByText("↺")).toBeInTheDocument();
-    expect(screen.getByText("▣")).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Workspace sections" });
+    expect([...nav.querySelectorAll("a")].map((link) => link.textContent)).toEqual(["Performance", "Lighting", "Controls", "Button remapping", "Macros", "Device"]);
     expect(screen.getByRole("button", { name: "Primary control" })).toBeInTheDocument();
   });
 
-  it("renders the GNOME titlebar and connection card without utility tools rails", () => {
+  it("renders the header with connection status and no utility tools rails", () => {
     render(<WorkspaceShell><WorkspaceView id="performance" title="Performance"><button>Primary control</button></WorkspaceView></WorkspaceShell>);
 
-    expect(screen.getByText("✦")).toBeInTheDocument();
-    expect(screen.getByText("Mouse configuration")).toBeInTheDocument();
-    expect(screen.getByText("Device available")).toBeInTheDocument();
+    expect(screen.getByRole("banner")).toHaveTextContent("Mouse configuration");
+    expect(screen.getByRole("banner")).toHaveTextContent("Device available");
     expect(screen.queryByRole("button", { name: /Toggle utility rail/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/Workspace tools/i)).not.toBeInTheDocument();
+  });
+
+  it("draws a decorative mouse scene that follows the section and exposes held buttons", () => {
+    const { container } = render(<WorkspaceShell scene={{ pressed: [1, 6] }}><WorkspaceView id="performance" title="Performance"><button>Primary control</button></WorkspaceView></WorkspaceShell>);
+
+    expect(container.querySelector(".mouse-scene")).toHaveAttribute("aria-hidden", "true");
+    expect([...container.querySelectorAll(".mouse-button.is-pressed")].map((node) => node.getAttribute("data-button"))).toEqual(["1", "6"]);
+    fireEvent.click(screen.getByRole("link", { name: "Device" }));
+    expect(container.querySelector(".workspace-shell")).toHaveAttribute("data-view", "device");
   });
 
   it("preserves the same reachable controls at supported desktop sizes with reduced motion", () => {

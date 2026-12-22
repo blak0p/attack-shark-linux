@@ -1,39 +1,62 @@
+/* The live color: the active DPI stage, or the lighting effect. React sets it. */
+@property --lc {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffff00;
+}
+
 :root {
   color-scheme: dark;
 
-  /* GNOME / libadwaita / Mission Center design tokens */
-  --accent: #1d9e75;
-  --bg: #1e1e1c;
-  --rail: #292a27;
-  --surface: #30312e;
-  --raised: #393a36;
-  --line: #4a4b46;
-  --text: #f2f1ed;
-  --muted: #b6b7b1;
-  --dim: #8b8c86;
-  --ok: #55c590;
-  --danger: #e05f65;
-  --shadow: 0 12px 36px #0005;
+  /* X6 Studio palette: black rubber, white shell, thin light */
+  --ink: #f4f3f1;
+  --ink-2: #c9c7c3;
+  --ink-3: #a4a29d;
+  --hair: rgba(255, 255, 255, 0.11);
+  --hair-2: rgba(255, 255, 255, 0.34);
+  --shell: #eeedea;
+  --rubber: #0c0c0d;
+  --groove: #0a0a0b;
+  --key: linear-gradient(180deg, #fbfbfa, #d9d8d4);
+  --panel: linear-gradient(180deg, #232426, #18191b);
+  --room: linear-gradient(180deg, #141415 0, #212121 62%, #1a1a1a 80%, #131313 100%);
+  --ribs: repeating-linear-gradient(180deg, #141518 0 2px, #6a6c72 2px 3px);
+  --lit: color-mix(in srgb, var(--lc) 60%, #fff);
+  --sans: "Inter", "Inter Variable", "Adwaita Sans", "Ubuntu Sans", "Cantarell", "Noto Sans", system-ui, sans-serif;
+  --ease: cubic-bezier(0.65, 0, 0.15, 1);
+
+  --accent: var(--shell);
+  --bg: #1b1c1e;
+  --rail: #0f0f10;
+  --surface: #171718;
+  --raised: #232426;
+  --line: var(--hair);
+  --text: var(--ink);
+  --muted: var(--ink-3);
+  --dim: #8f8d89;
+  --ok: var(--ink-2);
+  --danger: #ff6b61;
+  --shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
 
   /* Aliases and semantic tokens */
   --surface-canvas: var(--bg);
   --surface-panel: var(--raised);
-  --surface-raised: var(--surface);
+  --surface-raised: var(--raised);
   --text-primary: var(--text);
   --text-secondary: var(--muted);
-  --accent-primary: var(--accent);
-  --accent-subtle: #244b3e;
-  --accent-on-primary: #09261d;
+  --accent-primary: var(--lit);
+  --accent-subtle: #2c2d31;
+  --accent-on-primary: #111111;
   --status-success: var(--ok);
   --status-danger: var(--danger);
   --border-subtle: var(--line);
-  --border-strong: #55564f;
-  --focus-ring: #77dabe;
+  --border-strong: #404145;
+  --focus-ring: #ffffff;
 
   /* Radii & spacing */
   --radius-sm: 6px;
   --radius-md: 9px;
-  --radius-lg: 13px;
+  --radius-lg: 14px;
   --radius-window: 18px;
   --space-1: 4px;
   --space-2: 8px;
@@ -47,4 +70,15 @@
   --motion-standard: 180ms;
   --motion-deliberate: 240ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Stage geometry: 1024x768 mockup coordinates */
+  --chrome-h: 92px;
+  --k: 1;
+  --dy: max(0px, calc((100vh - 768px) / 2));
+
+  transition: --lc 0.4s;
+}
+
+@media (max-height: 767px) {
+  :root { --k: 0.91; }
 }

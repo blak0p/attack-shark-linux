@@ -1,9 +1,4 @@
-.workspace-rail {
-  transition: width var(--motion-deliberate) var(--ease-standard),
-    padding var(--motion-deliberate) var(--ease-standard);
-}
-
-.workspace-rail a,
+.nav,
 button,
 select,
 .polling-option,
