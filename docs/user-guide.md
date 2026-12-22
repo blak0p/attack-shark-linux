@@ -11,6 +11,7 @@ This guide provides a comprehensive walkthrough of the **Attack Shark Linux** de
 - [Lighting View](#lighting-view)
 - [Controls View](#controls-view)
 - [Button Remapping View](#button-remapping-view)
+- [Macros and Games Views](#macros-and-games-views)
 - [Device & Maintenance View](#device--maintenance-view)
 - [Emergency Recovery](#emergency-recovery)
 
@@ -18,21 +19,16 @@ This guide provides a comprehensive walkthrough of the **Attack Shark Linux** de
 
 ## Overview & Workspace Layout
 
-The user interface follows GNOME HIG design principles with an uncluttered dark theme, instant visual feedback, and keyboard-friendly navigation.
+The window is a dark room with your mouse in it. The mouse moves from section to section, glows in the color of the active DPI stage (or of the selected effect in **Lighting**), and the whole interface grows with the window.
 
 ### Global Workspace Elements
 
-- **Navigation Rail (Left Sidebar)**: Switch between the five core configuration panels:
-  - **◉ Performance**: DPI stages, polling rate, and normal sleep timeout.
-  - **☼ Lighting**: RGB effect modes, speed variants, and a custom color picker.
-  - **⌁ Controls**: Sensor enhancements (Angle snap, Ripple control, Lift-off distance) and key response debounce.
-  - **↺ Button remapping**: 7-button customization with staging and draft confirmation.
-  - **▣ Device**: Hardware status, live battery monitoring, device inventory, and factory reset.
-- **Top Bar**: Centers the **Profile** selector in the window, with a compact **⋯** button (accessible name and tooltip: **Manage profiles**), plus a device selector when multiple eligible receivers are available. On very narrow windows the profile block moves to a second top-bar row to keep every control reachable. There is no separate profiles tab.
-- **Operation Feedback (Bottom Right)**: One shared spinner shows `Working…` during device changes, library operations, reset, and updates. Confirmations disappear after three seconds: `Applied` for acknowledged settings, `Saved` for local library saves or persistence retries, and `Sent` for macro transport. Startup snapshots do not trigger success notices. Errors appear for eight seconds with a `Retry` action when available; a local-save retry does not resend settings to the mouse. Macro transport is not proof of physical playback or device persistence; expand **Device details** for that distinction.
-- **Connection & Battery Card (Bottom Left)**: Live indicator showing device availability (`Device available` / `Device unavailable`) and current battery level percentage (`Battery 100%`). Hardware battery heartbeats and physical DPI button presses are pushed live from the mouse dongle to the UI.
+- **Navigation (top)**: Performance, Lighting, Controls, Button remapping, Macros, Games and Device.
+- **Header**: battery level, the device selector when several receivers are eligible, the **Profile** selector with its **⋯** button (**Manage profiles**), and the language selector. When the mouse is not reachable, `Device unavailable` replaces the battery.
+- **Live buttons**: pressing a button on the mouse lights it on screen, and turning the wheel turns the drawn wheel. The app reads this passively from the mouse, only while its window has focus, and writes nothing. A button running a click macro lights itself instead of the click it sends. Buttons assigned to keyboard, media or browser actions, and macros made only of keys, do not light. The DPI buttons light when the active stage changes.
+- **Operation Feedback (Bottom Right)**: One shared spinner shows `Working…` during device changes, library operations, reset, and updates. Confirmations disappear after three seconds: `Applied` for acknowledged settings, `Saved` for local library saves or persistence retries, and `Sent` for macro transport. Startup snapshots do not trigger success notices. Errors appear for eight seconds with a `Retry` action when available; a local-save retry does not resend settings to the mouse. Macro transport is not proof of physical playback or device persistence.
 - **Auto-Sync vs. Draft Confirmation**:
-  - Sliders and toggles in **Performance**, **Lighting**, and **Controls** are debounced and automatically applied to the hardware after one second of user inactivity.
+  - Changes in **Performance**, **Lighting**, and **Controls** are applied automatically. Sliders, the DPI wheel and the color picker move freely and are sent once, half a second after you stop; nothing is sent while you hold them.
   - **Button Remapping** uses an explicit draft workflow requiring confirmation before sending new bindings to the hardware, preventing accidental lockouts.
 
 ### Local profiles
@@ -62,9 +58,10 @@ The **Performance** view manages sensor resolution, USB reporting frequency, and
 
 ### 1. Active DPI Stage & Stage Tuning
 
-- **Active DPI Stage Selector**: Displays the active DPI stage (Stages 1 through 6) with individual DPI values and color indicators. Clicking any stage immediately activates it on the mouse. Pressing the physical DPI buttons on the mouse also updates the active stage in real time.
-- **Granular DPI Slider**: Adjusts the resolution of the currently selected stage from **50 DPI** to **26,000 DPI** in precise **50-DPI increments**.
-- **Stage Color**: Picks a custom RGB color for the currently selected stage and applies it immediately. Stage colors show on the mouse LED only with **Static DPI** lighting; other lighting modes use their own colors.
+- **Active DPI Stage Selector**: Displays the active DPI stage (Stages 1 through 6) with individual DPI values and color indicators. Clicking a stage on the light strip activates it on the mouse. Pressing the physical DPI buttons on the mouse also updates the active stage in real time.
+- **DPI Wheel**: Drag it, scroll over it, or use **−** and **+** to change the selected stage from **50** to **26,000 DPI** in **50-DPI steps**.
+- **Exact Value**: Click the large number and type a value. It snaps to the nearest multiple of 50 and stays within range; the app tells you when it had to adjust it.
+- **Stage Color**: Edited in [Lighting](#lighting-view), with the effects that show it.
 - **Factory DPI Stages**:
   - Stage 1: 800 DPI
   - Stage 2: 1,200 DPI
@@ -104,7 +101,8 @@ The **Lighting** view configures the RGB LED lighting strip and illuminated logo
 
 ### 2. Speed Variants & Color Templates
 
-- **Animation Speed Slider**: For animated lighting effects, adjust the animation speed step-by-step.
+- **Animation Speed**: Effects with several speeds offer them as steps, for example **Slow**, **Medium** and **Fast**.
+- **Stage Color**: With **Static DPI** or **Breathing DPI**, pick a stage on the light strip and set its color. Other effects use their own colors.
 - **Color**: `Fixed` and `Breathing` show only the **Custom color** picker, which starts at the effect's default color (green). Effects without a color choice show no color controls.
 - **Custom Color**: the picker accepts any color. The app writes it to the device as RGB and saves it in the active profile.
 - **Feedback**: Uses the same progress indicator and brief `Applied` confirmation as other settings.
@@ -127,7 +125,7 @@ The **Controls** view provides fine-grained control over sensor tracking charact
   - *Smooth sensor jitter at high DPI values.*
   - Applies a smoothing filter to eliminate high-frequency sensor noise and erratic cursor jitter at very high resolutions (typically above 5,000 DPI).
   - Keeps cursor tracking clean without introducing perceptible input lag at normal DPI ranges.
-- **Lift-Off Distance (LOD)** (Dropdown):
+- **Lift-Off Distance (LOD)** (1 mm or 2 mm):
   - *Sensor tracking cutoff height.*
   - **1 mm** (Default): Low cutoff height. Stops tracking almost immediately when the mouse is slightly raised, eliminating cursor drift during aggressive pick-up-and-swipe mouse resets.
   - **2 mm**: Higher tracking cutoff. Suitable for uneven or textured mouse pads that require a wider optical focal range.
@@ -139,7 +137,7 @@ The **Controls** view provides fine-grained control over sensor tracking charact
 - **Tradeoffs**:
   - *Lower values (2–4 ms)*: Minimize click registration latency for maximum reaction speed in competitive gaming.
   - *Higher values (8–16 ms)*: Provide greater electrical switch debounce margin, preventing accidental double-clicking on aging switches.
-- **Value & Retry**: The chosen milliseconds stay visible beside the title. Progress and confirmation use the shared feedback region; local-save failures retain their retry action.
+- **Value & Retry**: The chosen milliseconds stay visible beside the slider. Progress and confirmation use the shared feedback region; local-save failures retain their retry action.
 
 ---
 
@@ -186,16 +184,30 @@ Choose **Macro** in a button's action menu, select a compatible saved mouse-clic
 
 The two continuous modes hide the fixed repeat count and stage a repeat value of 1. Mode belongs to the button assignment, not the saved macro library; reopening the dialog restores the staged mode. **Confirm** only stages locally; **Apply remap** sends the assignment.
 
+A profile keeps its own copy of each assigned macro. Editing or deleting it in the library does not change the button until you assign a macro again.
+
 Physical playback remains unverified, including continuous stop-on-second-press and release-to-stop behavior. Transport confirmation is not proof of playback or device persistence. Keyboard events, delays, and expanded click counts are not added by these modes.
 
 ### 3. Draft Confirmation Workflow
 
 Unlike performance sliders that auto-apply after a delay, button remapping uses an explicit confirmation model:
 
-1. **Drafting**: Select new actions for any button using the dropdown menus. The summary text updates live to reflect the staged assignment.
+1. **Drafting**: Select new actions with the menu of each button; a line joins it to its place on the mouse. Buttons that differ from the mouse are marked **Changed**.
 2. **Reviewing**: A draft status indicator (`Remap draft pending confirmation`) signals that changes have not yet been sent to the mouse.
-3. **Applying**: Click **Apply remap** (or press `Enter`) to compile and write the 59-byte report over hidraw. The applied assignment advances only after the device acknowledges it. The status updates to `Button remapping applied`.
+3. **Applying**: Click **Apply remap** (or press `Enter`) to compile and write the 59-byte report over hidraw. The applied assignment advances only after the device acknowledges it. A brief `Applied` confirms it.
 4. **Discarding**: Click **Discard remap** (or press `Escape`) to cancel unapplied changes and restore the currently active configuration.
+
+---
+
+## Macros and Games Views
+
+![Macros View](assets/screenshots/ui-macros.png)
+
+**Macros** holds the local library: create, record, import, export and delete macros. **Close** leaves the open macro; it reads **Close without saving** when there are unsaved changes.
+
+![Games View](assets/screenshots/ui-games.png)
+
+**Games** switches the profile when a game starts, keeps the app in the tray, and gives you a launch command for Steam and other launchers.
 
 ---
 
