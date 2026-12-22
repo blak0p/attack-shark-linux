@@ -586,7 +586,9 @@ describe("App", () => {
   });
   render(<App service={service} />);
 
-  fireEvent.change(await screen.findByRole("slider", { name: "Stage 1 DPI" }), { target: { value: "1600" } });
+  const stageSlider = await screen.findByRole("slider", { name: "Stage 1 DPI" });
+  await waitFor(() => expect(stageSlider).toBeEnabled());
+  fireEvent.change(stageSlider, { target: { value: "1600" } });
   await waitFor(() => expect(service.StageDPI).toHaveBeenCalledOnce());
   expect(screen.getByText("Working…")).toBeInTheDocument();
   expect(screen.getByRole("status", { name: "Operation status" })).toBeInTheDocument();
@@ -633,6 +635,7 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     render(<App service={service} />);
 
     const input = await screen.findByRole("slider", { name: "Stage 1 DPI" });
+    await waitFor(() => expect(input).toBeEnabled());
     fireEvent.change(input, { target: { value: "1600" } });
 
     await waitFor(() => expect(service.StageDPI).toHaveBeenCalledWith(expect.objectContaining({ DPI: expect.arrayContaining([1600]) })));
@@ -646,6 +649,7 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     render(<App service={service} />);
 
     const slider = await screen.findByRole("slider", { name: "Stage 1 DPI" });
+    await waitFor(() => expect(slider).toBeEnabled());
     for (const value of ["1000", "1300", "1600"]) fireEvent.change(slider, { target: { value } });
     expect(screen.getByRole("spinbutton", { name: "Stage 1 DPI" })).toHaveValue(1600);
     expect(service.StageDPI).not.toHaveBeenCalled();
@@ -673,6 +677,7 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     await screen.findByRole("slider", { name: "Key response time" });
     expect(screen.queryByText("Applied 25 ms")).not.toBeInTheDocument();
     const slider = screen.getByRole("slider", { name: "Key response time" });
+    await waitFor(() => expect(slider).toBeEnabled());
     expect(slider).toHaveValue("25");
     fireEvent.change(slider, { target: { value: "3" } });
     await waitFor(() => expect(service.StageDebounce).toHaveBeenCalledWith(3));

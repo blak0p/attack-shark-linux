@@ -62,7 +62,11 @@ export function useSettledValue<T extends string | number, S>(value: T, scope: S
     setDraft(null);
     if (next) latest.current.commit(next.value, next.scope);
   }, [scope]);
+  const seen = useRef(value);
   useEffect(() => {
+    // Nothing changed on mount, and a movement may already be pending by then.
+    if (seen.current === value) return;
+    seen.current = value;
     // Set elsewhere (a profile, the mouse, or this commit accepted): that value wins.
     pending.current = null;
     clearTimeout(timer.current);

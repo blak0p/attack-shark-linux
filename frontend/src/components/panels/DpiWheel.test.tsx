@@ -56,6 +56,8 @@ it("steps with the mouse wheel and keeps the page from scrolling", () => {
 
 it("stages a drag only when the stepped value changes", () => {
   const { onChange, canvas } = renderWheel();
+  // jsdom only captures pointers it created, and synthetic events have none.
+  (canvas as HTMLElement).setPointerCapture = () => {};
   pointer(canvas, "pointerdown", 300);
   pointer(canvas, "pointermove", 300);
   expect(onChange).not.toHaveBeenCalled();
