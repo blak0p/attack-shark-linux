@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
 export type PowerSettingsPanelProps = {
@@ -29,13 +30,9 @@ export function PowerSettingsPanel({
 }: PowerSettingsPanelProps) {
   const { t } = useTranslation();
   return (
-    <div className="group">
-      <div className="card-head">
-        <h2>{t("power.title")}</h2>
-        <span aria-label={t("power.value")}>{value} ms</span>
-      </div>
+    <div className="group power-settings">
+      <h2>{t("power.title")}</h2>
       <div className="range-row">
-        <span>2 ms</span>
         <input
           type="range"
           aria-label={t("power.title")}
@@ -44,10 +41,12 @@ export function PowerSettingsPanel({
           step="1"
           value={value}
           disabled={disabled}
+          style={{ "--fill": `${Math.round(((value - 2) / 23) * 100)}%` } as CSSProperties}
           onChange={(event) => onChange(Number(event.target.value))}
         />
-        <span>25 ms</span>
+        <span className="power-value" aria-label={t("power.value")}>{value} ms</span>
       </div>
+      <p className="hint">{t("power.hint")}</p>
       {!feedbackManaged && <div className="power-settings-state status" role="status" aria-label={t("power.status")}>
         {firmwareStatus === "pending"
           ? t("common.applying")

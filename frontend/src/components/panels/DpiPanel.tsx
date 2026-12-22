@@ -1,6 +1,7 @@
 import { useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { DpiWheel } from "./DpiWheel";
 import { StageStrip } from "./StageStrip";
 
 export type DpiStage = {
@@ -27,9 +28,6 @@ const DPI_MAX = 26000;
 const DPI_STEP = 50;
 
 const hexToRGB = (hex: string) => [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
-
-const position = (value: number) =>
-  Math.round(Math.max(0, Math.min(1, (value - DPI_MIN) / (DPI_MAX - DPI_MIN))) * 1000) / 10;
 
 export function DpiPanel({
   stages,
@@ -77,32 +75,77 @@ export function DpiPanel({
 
   return (
     <article id="dpi" className="card" aria-labelledby="dpi-title">
-      <div className="card-head">
-        <div>
-          <h2 id="dpi-title">{t("dpi.title")}</h2>
-          <p className="hint">
-            {activeIndex >= 0 ? (
-              activeDPI != null ? (
-                <>
-                  {t("dpi.active", { dpi: activeDPI })}
-                  {activeColor && (
-                    <span
-                      className="color-swatch"
-                      style={{ background: `rgb(${activeColor.join(", ")})`, marginLeft: 6 }}
-                    />
-                  )}
-                </>
-              ) : (
-                t("dpi.unknown")
-              )
-            ) : (
-              t("dpi.none")
-            )}
+      <div className="dpi-readout">
+        <h2 id="dpi-title" className="sr-only">{t("dpi.title")}</h2>
+        {activeStage && (
+          <input
+          className="dpi-number"
+          type="number"
+          aria-label={t("dpi.stageDpi", { n: activeStage.index + 1 })}
+          aria-describedby="dpi-range-hint"
+          min={DPI_MIN}
+          max={DPI_MAX}
+          step={DPI_STEP}
+          value={draft ?? String(activeStage.dpi)}
+          disabled={!ready}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setAdjusted(null);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") commitDraft();
+          }}
+          onBlur={commitDraft}
+        />
+        )}
+        <p className="dpi-unit">
+          <b>DPI</b>
+          {activeStage && (
+            <span>{t("dpi.stageOf", { n: activeStage.index + 1, total: displayStages[displayStages.length - 1].index + 1 })}</span>
+          )}
+        </p>
+        <span id="dpi-range-hint" className="sr-only">
+          {DPI_MIN}–{DPI_MAX.toLocaleString("en-US")}
+        </span>
+        {adjusted != null && (
+          <p className="dpi-adjusted" role="status">
+            {t("dpi.adjusted", { dpi: adjusted })}
           </p>
-        </div>
-        <div className="value">
-          {activeDPI != null ? activeDPI : "—"} <small>DPI</small>
-        </div>
+        )}
+        {/* The big number already shows a known DPI. */}
+        <p className={activeIndex >= 0 && activeDPI != null ? "sr-only" : "hint"}>
+          {activeIndex >= 0 ? (
+            activeDPI != null ? (
+              <>
+                {t("dpi.active", { dpi: activeDPI })}
+                {activeColor && (
+                  <span className="color-swatch" style={{ background: `rgb(${activeColor.join(", ")})` }} />
+                )}
+              </>
+            ) : (
+              t("dpi.unknown")
+            )
+          ) : (
+            t("dpi.none")
+          )}
+        </p>
+        {activeStage && stageColor && onStageColor && (
+          <label className="lighting-custom-color">
+            <span>{t("dpi.stageColor", { n: activeStage.index + 1 })}</span>
+            <span className="lighting-custom-picker">
+              {/* WebKitGTK does not paint the native color input, so a swatch shows it. */}
+              <span className="lighting-custom-swatch" aria-hidden="true" style={{ backgroundColor: stageColor }} />
+              <input
+                type="color"
+                aria-label={t("dpi.stageColor", { n: activeStage.index + 1 })}
+                value={stageColor}
+                disabled={!ready}
+                onChange={(event) => onStageColor(activeStage.index, hexToRGB(event.target.value))}
+              />
+            </span>
+          </label>
+        )}
+        {activeStage && stageColor && onStageColor && <p className="hint">{t("dpi.stageColorHint")}</p>}
       </div>
 
       <StageStrip
@@ -118,84 +161,19 @@ export function DpiPanel({
       />
 
       {activeStage && (
-        <div className="range-row">
-          <span>{DPI_MIN}</span>
-          <input
-            type="range"
-            className="stage-slider"
-            aria-label={t("dpi.stageDpi", { n: activeStage.index + 1 })}
-            min={DPI_MIN}
-            max={DPI_MAX}
-            step={DPI_STEP}
-            value={activeStage.dpi}
-            disabled={!ready}
-            onChange={(event) => onStageDPI?.(activeStage.index, Number(event.target.value))}
-            style={
-              {
-                "--fill": `${position(activeStage.dpi)}%`,
-                "--stage-color": colorFor ? colorFor(activeStage.index) ?? "#ffffff" : "#ffffff",
-              } as CSSProperties
-            }
-          />
-          <span>26,000</span>
-        </div>
+        <DpiWheel
+          key={activeStage.index}
+          label={t("dpi.stageDpi", { n: activeStage.index + 1 })}
+          value={activeStage.dpi}
+          color={colorFor?.(activeStage.index) ?? "#ffffff"}
+          disabled={!ready}
+          onChange={(dpi) => {
+            setDraft(null);
+            setAdjusted(null);
+            onStageDPI?.(activeStage.index, dpi);
+          }}
+        />
       )}
-
-      {activeStage && (
-        <div className="dpi-input-row">
-          <div className="dpi-input-wrap">
-            <input
-              className="dpi-number"
-              type="number"
-              aria-label={t("dpi.stageDpi", { n: activeStage.index + 1 })}
-              aria-describedby="dpi-range-hint"
-              min={DPI_MIN}
-              max={DPI_MAX}
-              step={DPI_STEP}
-              value={draft ?? String(activeStage.dpi)}
-              disabled={!ready}
-              onChange={(event) => {
-                setDraft(event.target.value);
-                setAdjusted(null);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") commitDraft();
-              }}
-              onBlur={commitDraft}
-            />
-            <span className="dpi-unit" aria-hidden="true">
-              DPI
-            </span>
-          </div>
-          <span id="dpi-range-hint" className="dpi-range-hint">
-            {DPI_MIN}–{DPI_MAX.toLocaleString("en-US")}
-          </span>
-        </div>
-      )}
-
-      {adjusted != null && (
-        <p className="dpi-adjusted" role="status">
-          {t("dpi.adjusted", { dpi: adjusted })}
-        </p>
-      )}
-
-      {activeStage && stageColor && onStageColor && (
-        <label className="lighting-custom-color">
-          <span>{t("dpi.stageColor", { n: activeStage.index + 1 })}</span>
-          <span className="lighting-custom-picker">
-            {/* WebKitGTK does not paint the native color input, so a swatch shows it. */}
-            <span className="lighting-custom-swatch" aria-hidden="true" style={{ backgroundColor: stageColor }} />
-            <input
-              type="color"
-              aria-label={t("dpi.stageColor", { n: activeStage.index + 1 })}
-              value={stageColor}
-              disabled={!ready}
-              onChange={(event) => onStageColor(activeStage.index, hexToRGB(event.target.value))}
-            />
-          </span>
-        </label>
-      )}
-      {activeStage && stageColor && onStageColor && <p className="hint">{t("dpi.stageColorHint")}</p>}
     </article>
   );
 }

@@ -230,7 +230,7 @@ it.each([true, false])("refreshes captured reset settings only after success=%s"
   if (success) await screen.findByText("Reset");
   else expect(await screen.findByRole("alert")).toHaveTextContent("Factory reset failed: ack_timeout.");
   reads.forEach((read) => expect(read).toHaveBeenCalledTimes(success ? 1 : 0));
-  expect(screen.getByRole("combobox", { name: "Lighting effect" })).toHaveTextContent(success ? "Static DPI" : "Fixed");
+  expect(screen.getByRole("radio", { name: success ? "Static DPI" : "Fixed" })).toBeChecked();
   expect(screen.getByRole("slider", { name: "Key response time" })).toHaveValue(success ? "4" : "8");
   expect(screen.getByRole("slider", { name: "Normal sleep duration" })).toHaveValue(success ? "0.5" : "10");
   expect(screen.getByRole("slider", { name: success ? "Stage 2 DPI" : "Stage 4 DPI" })).toBeInTheDocument();
@@ -384,10 +384,12 @@ function deferred<T>() {
 }
 
 const chooseLightingEffect = async (label: string) => {
-  const combobox = await screen.findByRole("combobox", { name: "Lighting effect" });
-  if (combobox.getAttribute("aria-expanded") !== "true") fireEvent.click(combobox);
-  fireEvent.click(await screen.findByRole("option", { name: label }));
+  const effects = await screen.findByRole("radiogroup", { name: "Lighting effect" });
+  fireEvent.click(within(effects).getByRole("radio", { name: label }));
 };
+
+const speedStep = (group: string, step: string) =>
+  within(screen.getByRole("radiogroup", { name: group })).getByRole("radio", { name: step });
 
 describe("App", () => {
   it("navigates to the shared library without selected/connected devices or device writes", async () => {
@@ -1026,9 +1028,9 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     await screen.findByRole("group", { name: "Mouse features" });
     expect(screen.getByRole("checkbox", { name: "Angle snap" })).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Ripple control" })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Lift-off distance" })).toHaveValue("1");
-    expect(screen.getByRole("option", { name: "1 mm" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "2 mm" })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "Lift-off distance" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "1 mm" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "2 mm" })).not.toBeChecked();
   });
 
   it("stages the angle snap toggle through StageDPI with the correct field", async () => {
@@ -1055,10 +1057,10 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     const service = serviceFor(snapshot());
     render(<App service={service} />);
 
-    fireEvent.change(await screen.findByRole("combobox", { name: "Lift-off distance" }), { target: { value: "0" } });
+    fireEvent.click(await screen.findByRole("radio", { name: "2 mm" }));
 
     await waitFor(() => expect(service.StageDPI).toHaveBeenCalledWith(expect.objectContaining({ LiftDistance: 0 })));
-    expect(screen.getByRole("combobox", { name: "Lift-off distance" })).toHaveValue("0");
+    expect(screen.getByRole("radio", { name: "2 mm" })).toBeChecked();
   });
 
   it("disables the mouse feature controls when no device is selected", async () => {
@@ -1070,7 +1072,8 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     await screen.findByRole("group", { name: "Mouse features" });
     expect(screen.getByRole("checkbox", { name: "Angle snap" })).toBeDisabled();
     expect(screen.getByRole("checkbox", { name: "Ripple control" })).toBeDisabled();
-    expect(screen.getByRole("combobox", { name: "Lift-off distance" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "1 mm" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "2 mm" })).toBeDisabled();
     expect(service.StageDPI).not.toHaveBeenCalled();
   });
 
@@ -1078,18 +1081,14 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     const service = serviceFor(snapshot());
     render(<App service={service} />);
 
-    const effect = await screen.findByRole("combobox", { name: "Lighting effect" });
-    expect(effect).toBeInTheDocument();
-    expect(effect).not.toBeInstanceOf(HTMLSelectElement);
-    fireEvent.click(effect);
-    expect(screen.getByRole("listbox").querySelectorAll('[role="option"]')).toHaveLength(7);
-    expect(screen.getByRole("option", { name: "Off" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Fixed" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Breathing DPI" })).toBeInTheDocument();
-    fireEvent.click(effect);
+    const effects = await screen.findByRole("radiogroup", { name: "Lighting effect" });
+    expect(within(effects).getAllByRole("radio")).toHaveLength(7);
+    expect(within(effects).getByRole("radio", { name: "Off" })).toBeInTheDocument();
+    expect(within(effects).getByRole("radio", { name: "Fixed" })).toBeInTheDocument();
+    expect(within(effects).getByRole("radio", { name: "Breathing DPI" })).toBeInTheDocument();
     expect(screen.getByLabelText("Custom color")).toBeInTheDocument();
     expect(screen.queryByRole("radio", { name: "#00FF00" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("slider", { name: /speed/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: /speed/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 
     await chooseLightingEffect("Breathing");
@@ -1098,7 +1097,8 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     expect(screen.queryByRole("radio", { name: /#00FF00|#F95EFE|#007FFF|#00FFFF/ })).not.toBeInTheDocument();
     await chooseLightingEffect("Neon");
     await waitFor(() => expect(service.StageLighting).toHaveBeenCalledWith({ Mode: 0x30, TemplateID: "neon-one" }));
-    expect(screen.getByRole("slider", { name: "Neon speed" })).toBeInTheDocument();
+    const neon = screen.getByRole("radiogroup", { name: "Neon speed" });
+    expect(within(neon).getAllByRole("radio").map((radio) => radio.closest("label")!.textContent)).toEqual(["Slow", "Fast"]);
     expect(screen.queryByText(/Variant/)).not.toBeInTheDocument();
   });
 
@@ -1140,7 +1140,7 @@ it("requires confirmation before factory reset and reports a reset failure", asy
       GetLightingSnapshot: vi.fn().mockResolvedValue(lightingSnapshot({ Pending: { Mode: 0x70 as 0x10, TemplateID: "unknown" } })),
     });
     render(<App service={unknown} />);
-    await screen.findByRole("combobox", { name: "Lighting effect" });
+    await screen.findByRole("radiogroup", { name: "Lighting effect" });
     expect(screen.queryByRole("group", { name: "Lighting color" })).not.toBeInTheDocument();
     expect(document.querySelectorAll("input[name='lighting-color']")).toHaveLength(0);
     expect(unknown.StageLighting).not.toHaveBeenCalled();
@@ -1177,16 +1177,16 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     await waitFor(() => expect(service.StageLighting).toHaveBeenCalledWith({ Mode: 0x20, TemplateID: "breathing-green", Color: "#00FFAA" }));
   });
 
-  it("uses a bounded speed index and percentage fill without staging unknown templates", async () => {
+  it("offers one speed step per variant and stages only its template", async () => {
     const service = serviceFor(snapshot());
     render(<App service={service} />);
 
     await chooseLightingEffect("Breathing DPI");
-    const slider = await screen.findByRole("slider", { name: "Breathing DPI speed" }) as HTMLInputElement;
-    expect(slider.min).toBe("0");
-    expect(slider.max).toBe("2");
-    expect(slider.style.getPropertyValue("--fill")).toBe("0%");
-    fireEvent.change(slider, { target: { value: "2" } });
+    const speeds = await screen.findByRole("radiogroup", { name: "Breathing DPI speed" });
+    expect(within(speeds).getAllByRole("radio")).toHaveLength(3);
+    expect(speedStep("Breathing DPI speed", "Slow")).toBeChecked();
+    expect(speedStep("Breathing DPI speed", "Medium")).not.toBeChecked();
+    fireEvent.click(speedStep("Breathing DPI speed", "Fast"));
     await waitFor(() => expect(service.StageLighting).toHaveBeenCalledWith({ Mode: 0x60, TemplateID: "breathing-dpi-three" }));
   });
 
@@ -1195,8 +1195,8 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     render(<App service={service} />);
 
     await chooseLightingEffect("Breathing DPI");
-    await waitFor(() => expect(screen.getByRole("slider", { name: "Breathing DPI speed" })).toBeInTheDocument());
-    fireEvent.change(screen.getByRole("slider", { name: "Breathing DPI speed" }), { target: { value: "1" } });
+    await waitFor(() => expect(screen.getByRole("radiogroup", { name: "Breathing DPI speed" })).toBeInTheDocument());
+    fireEvent.click(speedStep("Breathing DPI speed", "Medium"));
     await waitFor(() => expect(service.StageLighting).toHaveBeenCalledWith({ Mode: 0x60, TemplateID: "breathing-dpi-two" }));
     await waitFor(() => expect(service.ApplyLighting).toHaveBeenCalledTimes(2));
     expect(screen.queryByRole("button", { name: "Apply lighting" })).not.toBeInTheDocument();
@@ -1226,7 +1226,7 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     expect(screen.getByRole("slider", { name: "Stage 4 DPI" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "1000 Hz" })).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Angle snap" })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Lighting effect" })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "Lighting effect" })).toBeInTheDocument();
     expect(document.getElementById("device")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reset to factory" })).toBeInTheDocument();
   });

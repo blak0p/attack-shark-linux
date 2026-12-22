@@ -27,7 +27,7 @@ export function StageStrip({ stages, activeIndex, colorFor, ready = true, onSele
             onClick={() => onSelectStage?.(index)}
             style={{ "--dot-color": colorFor?.(index) ?? "#ffffff" } as CSSProperties}
           >
-            <b>{dpi}</b> <small>{t("dpi.stage", { n: index + 1 })}</small>
+            <b>{dpi.toLocaleString("en-US")}</b> <small>{t("dpi.stage", { n: index + 1 })}</small>
           </button>
         );
       })}

@@ -13,72 +13,39 @@ const effects: LightingEffect[] = [
 ];
 
 describe("LightingEffectSelect", () => {
-  it("renders an opaque custom listbox instead of a native select", () => {
+  it("lists every device effect in an always visible radio group", () => {
     render(<LightingEffectSelect effects={effects} value={0x10} onChange={vi.fn()} />);
 
-    const combobox = screen.getByRole("combobox", { name: "Lighting effect" });
-    expect(combobox).toBeInTheDocument();
-    expect(combobox.tagName).not.toBe("SELECT");
-    fireEvent.click(combobox);
-
-    const listbox = screen.getByRole("listbox", { name: "Lighting effect" });
-    expect(listbox).toBeInTheDocument();
-    expect(listbox).toHaveAttribute("aria-label", "Lighting effect");
-    expect(screen.getAllByRole("option")).toHaveLength(3);
-    expect(screen.getByRole("option", { name: "Fixed" })).toHaveAttribute("aria-selected", "true");
-    expect(listbox.querySelector("select")).not.toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "Lighting effect" })).toBeInTheDocument();
+    expect(screen.getAllByRole("radio")).toHaveLength(3);
+    expect(screen.getByRole("radio", { name: "Fixed" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Off" })).not.toBeChecked();
+    // One shared name gives one tab stop and arrow-key selection.
+    expect(new Set(screen.getAllByRole("radio").map((radio) => radio.getAttribute("name"))).size).toBe(1);
   });
 
-  it("stages the selected effect when an option is clicked", () => {
+  it("stages the chosen effect, including the one already selected", () => {
     const onChange = vi.fn();
     render(<LightingEffectSelect effects={effects} value={0x00} onChange={onChange} />);
 
-    fireEvent.click(screen.getByRole("combobox", { name: "Lighting effect" }));
-    fireEvent.click(screen.getByRole("option", { name: "Breathing" }));
-
-    expect(onChange).toHaveBeenCalledWith(effects[2]);
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Breathing" }));
+    expect(onChange).toHaveBeenLastCalledWith(effects[2]);
+    fireEvent.click(screen.getByRole("radio", { name: "Off" }));
+    expect(onChange).toHaveBeenLastCalledWith(effects[0]);
+    expect(onChange).toHaveBeenCalledTimes(2);
   });
 
-  it("supports keyboard navigation with Enter and closes with Escape", () => {
-    const onChange = vi.fn();
-    render(<LightingEffectSelect effects={effects} value={0x00} onChange={onChange} />);
-
-    const combobox = screen.getByRole("combobox", { name: "Lighting effect" });
-    fireEvent.keyDown(combobox, { key: "ArrowDown" });
-    expect(screen.getByRole("listbox")).toBeInTheDocument();
-    fireEvent.keyDown(combobox, { key: "ArrowDown" });
-    fireEvent.keyDown(combobox, { key: "Enter" });
-
-    expect(onChange).toHaveBeenCalledWith(effects[1]);
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-
-    fireEvent.keyDown(combobox, { key: "ArrowDown" });
-    fireEvent.keyDown(combobox, { key: "Escape" });
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  it("checks nothing for an unknown mode", () => {
+    render(<LightingEffectSelect effects={effects} value={0x70} onChange={vi.fn()} />);
+    screen.getAllByRole("radio").forEach((radio) => expect(radio).not.toBeChecked());
   });
 
-  it("does not open or stage when disabled", () => {
+  it("does not stage when disabled", () => {
     const onChange = vi.fn();
     render(<LightingEffectSelect effects={effects} value={0x00} onChange={onChange} disabled />);
 
-    const combobox = screen.getByRole("combobox", { name: "Lighting effect" });
-    expect(combobox).toBeDisabled();
-    fireEvent.click(combobox);
-    fireEvent.keyDown(combobox, { key: "ArrowDown" });
-
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    screen.getAllByRole("radio").forEach((radio) => expect(radio).toBeDisabled());
+    fireEvent.click(screen.getByRole("radio", { name: "Breathing" }));
     expect(onChange).not.toHaveBeenCalled();
-  });
-
-  it("closes when focus moves outside the selector", () => {
-    render(<LightingEffectSelect effects={effects} value={0x00} onChange={vi.fn()} />);
-
-    fireEvent.click(screen.getByRole("combobox", { name: "Lighting effect" }));
-    expect(screen.getByRole("listbox")).toBeInTheDocument();
-    fireEvent.mouseDown(document.body);
-
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 });

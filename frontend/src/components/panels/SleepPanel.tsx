@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import type { NormalSleepSnapshot } from "../../desktop-contract";
 
@@ -15,24 +16,24 @@ export function SleepPanel({ snapshot, ready, onStage, onRetry, errorCode, feedb
   const { t } = useTranslation();
   return (
     <article id="normal-sleep" className="card" aria-labelledby="sleep-title">
-      <h2 id="sleep-title">{t("sleep.title")}</h2>
-      <p className="hint">
-        {t("sleep.after", { count: snapshot.Pending })}
-      </p>
-      <div className="range-row">
-        <span>0.5</span>
-        <input
-          type="range"
-          aria-label={t("sleep.duration")}
-          min="0.5"
-          max="60"
-          step="0.5"
-          value={snapshot.Pending}
-          disabled={!ready}
-          onChange={(event) => onStage(Number(event.target.value))}
-        />
-        <span>{t("sleep.max")}</span>
+      <div className="card-head">
+        <h2 id="sleep-title">{t("sleep.title")}</h2>
+        <span className="sleep-value" aria-hidden="true">{t("sleep.minutesShort", { minutes: snapshot.Pending })}</span>
       </div>
+      <p className="sr-only">{t("sleep.after", { count: snapshot.Pending })}</p>
+      <input
+        type="range"
+        aria-label={t("sleep.duration")}
+        aria-valuetext={t("sleep.after", { count: snapshot.Pending })}
+        min="0.5"
+        max="60"
+        step="0.5"
+        value={snapshot.Pending}
+        disabled={!ready}
+        style={{ "--fill": `${Math.round(((snapshot.Pending - 0.5) / 59.5) * 100)}%` } as CSSProperties}
+        onChange={(event) => onStage(Number(event.target.value))}
+      />
+      <p className="hint">{t("sleep.range")}</p>
       {!feedbackManaged && <div className="status" role="status" aria-label={t("sleep.status")}>
         {snapshot.Firmware === "pending"
           ? t("common.applying")

@@ -1,8 +1,9 @@
-import type { CSSProperties } from "react";
+import { useContext, useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { LightingEffect, LightingSnapshot } from "../../desktop-contract";
+import { WorkspaceViewContext } from "../workspace/workspace-view-context";
 import { LightingEffectSelect } from "./LightingEffectSelect";
-import type { StageStripProps } from "./StageStrip";
+import { StageStrip, type StageStripProps } from "./StageStrip";
 
 type LightingSlot = { label: string; color: string; templateID: string };
 
@@ -13,9 +14,6 @@ const lightingSlots = (effect: LightingEffect | undefined): LightingSlot[] =>
     color: template.CSSColor,
     templateID: template.TemplateID,
   }));
-
-const speedFill = (index: number, count: number) =>
-  count > 1 ? `${Math.round((index / (count - 1)) * 100)}%` : "0%";
 
 const selectedEffect = (lighting: LightingSnapshot) =>
   lighting.Effects.find((effect) => effect.Mode === lighting.Pending.Mode);
@@ -36,17 +34,36 @@ export const lightingSpeed = (lighting: LightingSnapshot) =>
     selectedEffect(lighting)?.SpeedVariants.findIndex((variant) => variant.TemplateID === lighting.Pending.TemplateID) ?? 0,
   );
 
-export function LightingPanel({ lighting, ready, onStageLighting }: {
+const STATIC_DPI = 0x50;
+const BREATHING_DPI = 0x60;
+
+const noteKeys: Record<number, string> = {
+  0x00: "off",
+  0x10: "fixed",
+  0x20: "breathing",
+  0x30: "neon",
+  0x40: "colorBreathing",
+  [STATIC_DPI]: "staticDpi",
+  [BREATHING_DPI]: "breathingDpi",
+};
+
+const speedNames: Record<number, string[]> = { 2: ["slow", "fast"], 3: ["slow", "medium", "fast"] };
+
+const hexToRGB = (hex: string) => [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
+
+export function LightingPanel({ lighting, ready, onStageLighting, stage }: {
   lighting: LightingSnapshot;
   ready: boolean;
   onStageLighting(next: { Mode: number; TemplateID: string; Color?: string }): void;
   /** Data for the stage strip shown with the DPI effects. */
   stage?: StageStripProps & {
     stageColor: string | null;
-    onStageColor(index: number, color: number[]): void;
+    onStageColor?(index: number, color: number[]): void;
   };
 }) {
   const { t } = useTranslation();
+  const { activeView } = useContext(WorkspaceViewContext);
+  const speedName = useId();
   const lightingEffect = selectedEffect(lighting);
   const speedIndex = lightingSpeed(lighting);
   const slots = lightingSlots(lightingEffect);
@@ -55,62 +72,31 @@ export function LightingPanel({ lighting, ready, onStageLighting }: {
   const presetSlots = customColor ? [] : slots;
   const pickerColor = lightingColor(lighting);
   const hasSpeed = !!lightingEffect && lightingEffect.SpeedVariants.length > 1;
+  const noteKey = lightingEffect && noteKeys[lightingEffect.Mode];
+  const dpiEffect = lightingEffect?.Mode === STATIC_DPI || lightingEffect?.Mode === BREATHING_DPI;
+  // Mounted only while visible, so stage buttons are not duplicated with Performance.
+  const strip = dpiEffect && activeView === "lighting" ? stage : undefined;
 
   return (
     <div id="lighting" className="stack">
-      <article className="card">
-        <h2 id="lighting-title">{t("lighting.effect")}</h2>
-        <label className="lighting-effect-select">
-          <span className="sr-only">{t("lighting.effect")}</span>
-          <LightingEffectSelect
-            effects={lighting.Effects}
-            value={lighting.Pending.Mode}
-            disabled={!ready}
-            onChange={(effect) =>
-              onStageLighting({
-                Mode: effect.Mode,
-                TemplateID: effect.DefaultTemplateID,
-              })
-            }
-          />
-        </label>
+      <article className="card lighting-list">
+        <h2 id="lighting-title" className="sr-only">{t("lighting.effect")}</h2>
+        <LightingEffectSelect
+          effects={lighting.Effects}
+          value={lighting.Pending.Mode}
+          color={customColor ? pickerColor : undefined}
+          disabled={!ready}
+          onChange={(effect) =>
+            onStageLighting({
+              Mode: effect.Mode,
+              TemplateID: effect.DefaultTemplateID,
+            })
+          }
+        />
       </article>
 
-      {(presetSlots.length > 0 || hasSpeed || customColor) && (
-      <article className="card">
+      <article className="card lighting-options-panel">
         {(presetSlots.length > 0 || customColor) && <h2 id="lighting-color-title">{t("lighting.color")}</h2>}
-
-        {lightingEffect && hasSpeed && (
-          <div className="range-row" style={{ marginBottom: 14 }}>
-            <span>{t("lighting.speed", { label: lightingEffect.Label })}</span>
-            <input
-              type="range"
-              aria-label={t("lighting.speed", { label: lightingEffect.Label })}
-              min={0}
-              max={lightingEffect.SpeedVariants.length - 1}
-              step={1}
-              value={speedIndex}
-              disabled={!ready}
-              style={
-                {
-                  "--fill": speedFill(speedIndex, lightingEffect.SpeedVariants.length),
-                } as CSSProperties
-              }
-              onChange={(event) => {
-                const variant =
-                  lightingEffect.SpeedVariants[Number(event.target.value)];
-                if (variant)
-                  onStageLighting({
-                    Mode: lightingEffect.Mode,
-                    TemplateID: variant.TemplateID,
-                  });
-              }}
-            />
-            <span>
-              {speedIndex + 1} / {lightingEffect.SpeedVariants.length}
-            </span>
-          </div>
-        )}
 
         {presetSlots.length > 0 && (
         <fieldset className="lighting-colors" disabled={!ready} aria-labelledby="lighting-color-title">
@@ -170,7 +156,54 @@ export function LightingPanel({ lighting, ready, onStageLighting }: {
             </span>
           </label>
         )}
+
+        {lightingEffect && hasSpeed && (
+          <div className="lighting-speed">
+            <h2 aria-hidden="true">{t("lighting.speed", { label: lightingEffect.Label })}</h2>
+            <div className="segmented seg-radio" role="radiogroup" aria-label={t("lighting.speed", { label: lightingEffect.Label })}>
+              {lightingEffect.SpeedVariants.map((variant, index, variants) => (
+                <label key={variant.TemplateID}>
+                  <input
+                    type="radio"
+                    name={speedName}
+                    checked={index === speedIndex}
+                    disabled={!ready}
+                    onChange={() => onStageLighting({ Mode: lightingEffect.Mode, TemplateID: variant.TemplateID })}
+                  />
+                  <span>{speedNames[variants.length] ? t(`lighting.${speedNames[variants.length][index]}`) : index + 1}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {noteKey && <p className="hint lighting-note">{t(`lighting.notes.${noteKey}`)}</p>}
+
+        {strip?.stageColor && strip.onStageColor && (
+          <label className="lighting-custom-color">
+            <span>{t("dpi.stageColor", { n: strip.activeIndex + 1 })}</span>
+            <span className="lighting-custom-picker">
+              <span className="lighting-custom-swatch" aria-hidden="true" style={{ backgroundColor: strip.stageColor }} />
+              <input
+                type="color"
+                aria-label={t("dpi.stageColor", { n: strip.activeIndex + 1 })}
+                value={strip.stageColor}
+                disabled={!ready}
+                onChange={(event) => strip.onStageColor?.(strip.activeIndex, hexToRGB(event.target.value))}
+              />
+            </span>
+          </label>
+        )}
       </article>
+
+      {strip && (
+        <StageStrip
+          stages={(strip.stages ?? []).slice(0, 6)}
+          activeIndex={strip.activeIndex}
+          colorFor={strip.colorFor}
+          ready={ready}
+          onSelectStage={strip.onSelectStage}
+        />
       )}
     </div>
   );
