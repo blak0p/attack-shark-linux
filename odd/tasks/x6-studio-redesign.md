@@ -57,3 +57,4 @@ L10 — Real-window findings still open: stage stays 1024px wide in a large wind
 L11 — User feedback after trying the real app: S8-S11 quotes.
 L12 — T6: `useSettledValue` commits 500 ms after the last movement and never while a pointer is held; `ColorWell` replaces the native color input; `followWindowSize` sets the Wails webview zoom (1 to 1.75) from the window size. Not checked by hand: dragging on the real mouse.
 L13 — Second feedback round: S12-S15 quotes.
+L14 — User: "se ven los bordes y cuando lo marco aun mas no me gusta eso pasa en todos los lados" (selectors). Selects are now only an underline that carries hover, focus and open. Same screenshot showed leaders detached from the selects: the zoom rounded up and triggered the compact stage; it now rounds down and compact bindings scale with their leaders.

@@ -83,7 +83,7 @@
 .workspace-shell:has(.mouse-scene[data-pressed~="4"]) #remapping-card .binding[data-button="4"] .select,
 .workspace-shell:has(.mouse-scene[data-pressed~="5"]) #remapping-card .binding[data-button="5"] .select,
 .workspace-shell:has(.mouse-scene[data-pressed~="6"]) #remapping-card .binding[data-button="6"] .select,
-.workspace-shell:has(.mouse-scene[data-pressed~="7"]) #remapping-card .binding[data-button="7"] .select { border-bottom-color: var(--lit); box-shadow: 0 2px 0 -1px var(--lit), 0 6px 12px -4px var(--lc); }
+.workspace-shell:has(.mouse-scene[data-pressed~="7"]) #remapping-card .binding[data-button="7"] .select { box-shadow: inset 0 -2px 0 var(--lit); }
 .workspace-shell:has(.mouse-scene[data-pressed~="1"]) #remapping-card .binding[data-button="1"] .remap-label b,
 .workspace-shell:has(.mouse-scene[data-pressed~="2"]) #remapping-card .binding[data-button="2"] .remap-label b,
 .workspace-shell:has(.mouse-scene[data-pressed~="3"]) #remapping-card .binding[data-button="3"] .remap-label b,
@@ -100,7 +100,7 @@
 .macro-assignment-dialog label { display: grid; gap: 6px; color: var(--muted); }
 .macro-assignment-dialog .select, .macro-assignment-dialog .input { width: 100%; min-width: 0; }
 
-/* Mockup coordinates, scaled around the window centre like the mouse (view y = mockup y * k - chrome). */
+/* Mockup coordinates (the underline heights of LEADS), scaled around the window centre like the mouse (view y = mockup y * k - chrome). */
 @media (min-width: 960px) and (min-height: 700px) {
   #workspace-view-remapping #remapping-card { position: absolute; inset: 0; margin: 0; }
   .remap-leads {
@@ -118,14 +118,23 @@
   .remap-leads circle { fill: #fff; stroke: #111; stroke-width: 2; }
   .remap-leads rect { fill: rgba(255, 255, 255, 0.55); stroke: #55565a; }
 
-  #workspace-view-remapping .binding { position: absolute; width: 226px; height: 48px; padding: 0; }
-  #workspace-view-remapping .binding[data-button="1"] { left: calc(512px - 480px * var(--k)); top: calc(204.8px * var(--k) - var(--chrome-h)); }
-  #workspace-view-remapping .binding[data-button="2"] { left: calc(512px + 254px * var(--k)); top: calc(185.3px * var(--k) - var(--chrome-h)); }
-  #workspace-view-remapping .binding[data-button="3"] { left: calc(512px + 254px * var(--k)); top: calc(243px * var(--k) - var(--chrome-h)); }
-  #workspace-view-remapping .binding[data-button="4"] { left: calc(512px - 480px * var(--k)); top: calc(349px * var(--k) - var(--chrome-h)); }
-  #workspace-view-remapping .binding[data-button="5"] { left: calc(512px - 480px * var(--k)); top: calc(459px * var(--k) - var(--chrome-h)); }
-  #workspace-view-remapping .binding[data-button="6"] { left: calc(512px + 254px * var(--k)); top: calc(315px * var(--k) - var(--chrome-h)); }
-  #workspace-view-remapping .binding[data-button="7"] { left: calc(512px + 254px * var(--k)); top: calc(391px * var(--k) - var(--chrome-h)); }
+  #workspace-view-remapping .binding {
+    position: absolute;
+    width: calc(226px * var(--k));
+    height: 48px;
+    padding: 0;
+    /* The underline sits on the bottom edge, where its leader starts. */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  #workspace-view-remapping .binding[data-button="1"] { left: calc(512px - 480px * var(--k)); top: calc(251.8px * var(--k) - var(--chrome-h) - 48px); }
+  #workspace-view-remapping .binding[data-button="2"] { left: calc(512px + 254px * var(--k)); top: calc(232.3px * var(--k) - var(--chrome-h) - 48px); }
+  #workspace-view-remapping .binding[data-button="3"] { left: calc(512px + 254px * var(--k)); top: calc(290px * var(--k) - var(--chrome-h) - 48px); }
+  #workspace-view-remapping .binding[data-button="4"] { left: calc(512px - 480px * var(--k)); top: calc(396px * var(--k) - var(--chrome-h) - 48px); }
+  #workspace-view-remapping .binding[data-button="5"] { left: calc(512px - 480px * var(--k)); top: calc(506px * var(--k) - var(--chrome-h) - 48px); }
+  #workspace-view-remapping .binding[data-button="6"] { left: calc(512px + 254px * var(--k)); top: calc(362px * var(--k) - var(--chrome-h) - 48px); }
+  #workspace-view-remapping .binding[data-button="7"] { left: calc(512px + 254px * var(--k)); top: calc(438px * var(--k) - var(--chrome-h) - 48px); }
   #workspace-view-remapping .remap-button-controls .select { min-height: 30px; }
   #workspace-view-remapping .remap-notes { position: absolute; left: 32px; top: calc(538px * var(--k) - var(--chrome-h)); width: 250px; }
   #workspace-view-remapping .remap-extras { position: absolute; right: 32px; top: calc(484px * var(--k) - var(--chrome-h)); width: 250px; max-height: calc(200px * var(--k)); overflow-y: auto; }

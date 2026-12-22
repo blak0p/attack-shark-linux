@@ -32,7 +32,7 @@
 .profile-toasts { display: grid; gap: 8px; pointer-events: auto; }
 .profile-toasts:empty { display: none; }
 .profile-toasts > [role=alert], .profile-toasts > [role=status] { box-sizing: border-box; margin: 0; padding: 16px; background: var(--panel); color: var(--text); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 8px 32px #0006; line-height: 1.6; overflow-wrap: anywhere; }
-.profile-overlays :focus-visible, .profile-controls :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.profile-overlays :focus-visible, .profile-controls :focus-visible:not(.select) { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 @media (max-width: 600px) { .profile-selector-label { display: none; } .profile-controls .gnome-select-wrapper { width: 130px; } .profile-management { padding: 18px; } .profile-overlays-open { padding: 16px 10px; } }
 .profile-toasts button { display: block; margin-top: 8px; padding: 6px 14px; font: inherit; color: var(--text); background: linear-gradient(180deg, #27282b, #1c1d1f); border: 1px solid var(--border-strong); border-radius: 10px; cursor: pointer; }
 .profile-toasts button:hover:not(:disabled) { border-color: #fff; }

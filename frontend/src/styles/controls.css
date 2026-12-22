@@ -76,14 +76,15 @@ input:where(:not([type]), [type="text"], [type="number"], [type="search"]):hover
 input:disabled { opacity: 0.45; cursor: not-allowed; }
 input[type="radio"], input[type="checkbox"] { accent-color: var(--shell); }
 
-/* Pick: native select and custom select trigger */
+/* Pick: native select and custom select trigger. Only an underline, never a box; it carries hover, focus and open. */
 .select, select {
   max-width: 100%;
   min-height: 32px;
-  padding: 3px 26px 4px 8px;
+  padding: 3px 26px 4px 2px;
   border: 0;
-  border-bottom: 1px solid var(--hair-2);
-  border-radius: 8px 8px 3px 3px;
+  border-radius: 0;
+  box-shadow: inset 0 -1px 0 var(--hair-2);
+  transition: box-shadow 0.15s;
   background-color: transparent;
   color: var(--text);
   font-size: 13.5px;
@@ -97,7 +98,9 @@ select {
   background-position: right 8px center;
 }
 
-.select:hover:not(:disabled), select:hover:not(:disabled) { background-color: rgba(255, 255, 255, 0.06); border-bottom-color: #fff; }
+.select:hover:not(:disabled), select:hover:not(:disabled) { box-shadow: inset 0 -1px 0 #fff; }
+.select:focus, select:focus { outline: none; }
+.select:focus-visible, select:focus-visible { outline: none; box-shadow: inset 0 -2px 0 #fff; }
 .select:disabled, select:disabled { opacity: 0.45; cursor: not-allowed; }
 select option { background-color: #121315; color: var(--ink); }
 
@@ -109,16 +112,13 @@ select option { background-color: #121315; color: var(--ink); }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-right: 8px;
+  padding-right: 4px;
   text-align: left;
   cursor: pointer;
 }
 
-.gnome-select-trigger[aria-expanded="true"] {
-  background-color: rgba(255, 255, 255, 0.08);
-  border-bottom-color: var(--lit);
-  box-shadow: 0 1px 0 var(--lit), 0 4px 10px -2px var(--lc);
-}
+.gnome-select-trigger[aria-expanded="true"],
+.gnome-select-trigger[aria-expanded="true"]:is(:hover, :focus-visible) { box-shadow: inset 0 -2px 0 var(--lit); }
 
 .gnome-select-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gnome-select-arrow { flex: none; color: var(--ink-3); transition: transform 0.25s var(--ease); }

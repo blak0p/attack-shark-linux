@@ -6,7 +6,8 @@ const STAGE_HEIGHT = 768;
 const MAX_ZOOM = 1.75;
 
 export const stageZoom = (width: number, height: number) =>
-  Math.round(Math.min(MAX_ZOOM, Math.max(1, Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT))) * 100) / 100;
+  // Rounded down: one pixel short of the stage would switch to the compact layout.
+  Math.floor(Math.min(MAX_ZOOM, Math.max(1, Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT))) * 100) / 100;
 
 /** Keeps the webview zoom matched to the window. Window.Size ignores the zoom, so this cannot feed back. */
 export function followWindowSize() {
