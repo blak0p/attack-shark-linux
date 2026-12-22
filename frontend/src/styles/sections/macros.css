@@ -1,4 +1,9 @@
 /* Macros: placement beside the mouse; the manager's own styles live with its component. */
 @media (min-width: 960px) and (min-height: 700px) {
   #workspace-view-macros > :not(dialog) { margin-left: 230px; }
+  /* The library shares the title's line. */
+  #workspace-view-macros .macro-library { position: absolute; left: 379px; right: 32px; top: 14px; flex-wrap: nowrap; }
+  #workspace-view-macros .macro-cards.segmented { max-width: 390px; }
+  #workspace-view-macros .macro-library-actions { flex-wrap: nowrap; }
+  #workspace-view-macros .macro-columns { grid-template-columns: minmax(0, 390px) minmax(0, 1fr); }
 }

@@ -5,6 +5,7 @@ import { i18n } from "../../i18n";
 import type { Macro, MacroDraft, MacroPlaybackMode, MacroProgress, RemapAction as Action } from "../../desktop-contract";
 import { deviceAdmission } from "../../macros/device-admission";
 import { GnomeSelect, type GnomeSelectOption } from "./GnomeSelect";
+import { BUTTON_ANCHORS } from "../workspace/MouseScene";
 
 type Button = { Button: number; Action: Action | null; PreservedDefault: string };
 type Remap = {
@@ -66,6 +67,37 @@ const normalizeDrafts = (draftsMap?: Record<number, MacroDraft>, single?: MacroD
   if (single) return [{ ...single, Mode: single.Mode ?? 0 }];
   return [];
 };
+
+// Mockup coordinates (1024x768): underline height, right-hand side, and elbow x of each leader.
+const LEADS = [
+  { y: 251.8, right: false, elbow: 0 }, { y: 232.3, right: true, elbow: 0 }, { y: 290, right: true, elbow: 724 },
+  { y: 396, right: false, elbow: 318 }, { y: 506, right: false, elbow: 340 },
+  { y: 362, right: true, elbow: 0 }, { y: 438, right: true, elbow: 700 },
+];
+// The remapping view draws the mouse centred on (512, 414) at 0.92 of its 300px width.
+const PHOTO_SCALE = (0.92 * 300) / 638;
+
+function Leaders() {
+  return (
+    <svg className="remap-leads" viewBox="0 0 1024 768" aria-hidden="true">
+      {LEADS.map(({ y, right, elbow }, index) => {
+        const [px, py] = BUTTON_ANCHORS[index];
+        const x = 512 + (px - 319) * PHOTO_SCALE, anchorY = 414 + (py - 610) * PHOTO_SCALE;
+        const inner = right ? 766 : 258;
+        const route = `M${inner} ${y}H${elbow || inner + (right ? -20 : 20)}V${anchorY}H${x}`;
+        return (
+          <g key={index} data-lead={index + 1}>
+            <path className="halo" d={route} />
+            <path d={route} />
+            {(index === 3 || index === 4) && <rect x={x - 4} y={anchorY - 21} width="8" height="42" rx="4"
+              transform={`rotate(${index === 3 ? 3 : 6} ${x} ${anchorY})`} />}
+            <circle cx={x} cy={anchorY} r="4.5" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
 const playbackKeys = ["remap.playback.times", "remap.playback.toggle", "remap.playback.hold"] as const;
 
@@ -216,6 +248,15 @@ export function ButtonRemapPanel({
     JSON.stringify(normalizeDrafts(remap.MacroAppliedDrafts, remap.MacroApplied)) &&
     JSON.stringify(remap.Pending) === JSON.stringify(remap.Applied);
 
+  const assignmentOf = (action: Action | null | undefined, draft: MacroDraft | null | undefined) =>
+    draft ? JSON.stringify({ ...draft, Mode: draft.Mode ?? 0 }) : action ?? "";
+  const isChanged = (button: Button) => {
+    const applied = remap.Applied?.Buttons.find((candidate) => candidate.Button === button.Button);
+    const appliedDraft = remap.MacroAppliedDrafts?.[button.Button] ??
+      (remap.MacroApplied?.Button === button.Button ? remap.MacroApplied : null);
+    return !!applied && assignmentOf(button.Action, getButtonMacroDraft(remap, button.Button)) !== assignmentOf(applied.Action, appliedDraft);
+  };
+
   const residualMacroProgress = !macroTransport && !!(remap.MacroProgress?.Assignment || remap.MacroProgress?.Upload);
 
   return (
@@ -237,10 +278,15 @@ export function ButtonRemapPanel({
       }}
     >
       <h2 id="button-remap-title">{t("nav.remapping")}</h2>
+      <Leaders />
 
-      {!libraryReady && <p className="hint">{t("remap.libraryUnavailable")}</p>}
-      {libraryReady && macros.some(macro => !compatible(macro)) && <p className="hint">{t("remap.someUnsendable")}</p>}
-      {!feedbackManaged && error && <p role="alert">{error}</p>}
+      <div className="remap-notes">
+        {!libraryReady && <p className="hint">{t("remap.libraryUnavailable")}</p>}
+        {libraryReady && macros.some(macro => !compatible(macro)) && <p className="hint">{t("remap.someUnsendable")}</p>}
+        {!feedbackManaged && error && <p role="alert">{error}</p>}
+        {residualMacroProgress && <p className="hint" title={t("remap.residualTitle")}>{t("feedback.devicePartial")}</p>}
+        <p className="hint remap-press-hint">{t("remap.pressHint")}</p>
+      </div>
 
       {remap.Pending.Buttons.map((button) => {
         const draft = getButtonMacroDraft(remap, button.Button);
@@ -248,15 +294,14 @@ export function ButtonRemapPanel({
         const selectValue = draft ? "" : (button.Action ?? "");
 
         return (
-          <div className="binding remap-binding" key={button.Button}>
-            <div>
+          <div className={`binding remap-binding${isChanged(button) ? " changed" : ""}`} data-button={button.Button} key={button.Button}>
+            <div className="remap-label">
               <b>
                 {t("remap.button", { n: button.Button })}
                 {button.PreservedDefault ? ` (${button.PreservedDefault})` : ""}
               </b>
-              <span>
-                {assignedLabel}
-              </span>
+              <span className="remap-place" title={t(`remap.places.${button.Button}`)}>{t(`remap.places.${button.Button}`)}</span>
+              {isChanged(button) && <span className="remap-changed">{t("remap.changed")}</span>}
             </div>
             <div className="remap-button-controls">
               <GnomeSelect
@@ -305,25 +350,15 @@ export function ButtonRemapPanel({
         document.body,
       )}
 
+      <div className="remap-extras">
       <details className="group"><summary>{t("remap.summary")}</summary>
-      <p aria-label={t("remap.summaryLabel")} className="hint" style={{ marginTop: 14 }}>
+      <p aria-label={t("remap.summaryLabel")} className="hint">
         {remap.Pending.Buttons.map(
           (button) =>
             t("remap.summaryItem", { n: button.Button, label: assignmentLabel(button) })
         ).join(", ")}
       </p>
       </details>
-
-      <div className="actions">
-        <button type="button" className="button" disabled={!isAvailable} onClick={onDiscard}>
-          {t("remap.discard")}
-        </button>
-        <button type="button" className="button primary" disabled={!isAvailable} onClick={onApply}>
-          {t("remap.apply")}
-        </button>
-      </div>
-
-      {residualMacroProgress && <p className="hint" title={t("remap.residualTitle")}>{t("feedback.devicePartial")}</p>}
       {(!feedbackManaged || macroTransport) && <details className="group" open={!feedbackManaged}><summary>{t("remap.deviceDetails")}</summary>
       <div className="status" role="status" aria-label={t("remap.status.label")}>
         {macroTransport
@@ -346,6 +381,17 @@ export function ButtonRemapPanel({
           : t("remap.status.pending")}
       </div>
       </details>}
+      </div>
+
+      <div className="remap-foot">
+        <p aria-live="polite">{t(draftMatchesApplied ? "remap.noPending" : "remap.draftPending")}</p>
+        <button type="button" className="button" disabled={!isAvailable} onClick={onDiscard}>
+          {t("remap.discard")}
+        </button>
+        <button type="button" className="button primary" disabled={!isAvailable} onClick={onApply}>
+          {t("remap.apply")}
+        </button>
+      </div>
     </article>
   );
 }

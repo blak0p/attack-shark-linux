@@ -501,4 +501,16 @@ describe("ButtonRemapPanel", () => {
     expect(onApply).toHaveBeenCalledTimes(1);
     expect(onDiscard).toHaveBeenCalledTimes(1);
   });
+
+  it("names each physical button and marks only the ones that differ from applied", () => {
+    const pending = { Buttons: remap.Pending.Buttons.map((button) => button.Button === 4 ? { ...button, Action: "fire" } : button) };
+    const { container, rerender } = render(<ButtonRemapPanel remap={{ ...remap, Applied: remap.Pending } as never} ready onStage={vi.fn()} />);
+    expect(screen.getByText("Top, behind wheel")).toBeInTheDocument();
+    expect(screen.getByText("No pending changes")).toBeInTheDocument();
+    expect(screen.queryByText("Changed")).not.toBeInTheDocument();
+    rerender(<ButtonRemapPanel remap={{ ...remap, Pending: pending, Applied: remap.Pending } as never} ready onStage={vi.fn()} />);
+    expect(screen.getAllByText("Changed")).toHaveLength(1);
+    expect(screen.getByText("Changed").closest("[data-button]")).toBe(container.querySelector('.binding[data-button="4"]'));
+    expect(screen.getByText("Remap draft pending confirmation", { selector: ".remap-foot p" })).toBeInTheDocument();
+  });
 });

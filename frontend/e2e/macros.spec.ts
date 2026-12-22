@@ -28,7 +28,7 @@ test("local input recording preserves policies through save and export without d
   await page.keyboard.press("KeyA");
   await page.keyboard.up("ControlLeft");
   await page.keyboard.press("Tab");
-  await expect(surface).toHaveText("⌨ / 🖱");
+  await expect(surface).toContainText("Press Record, then keys or clicks here.");
   await choosePolicy("Default · 10 ms");
   await page.getByRole("button", { name: "Start recording", exact: true }).click();
   await surface.click({ button: "right" });
@@ -38,9 +38,6 @@ test("local input recording preserves policies through save and export without d
   await page.keyboard.press("KeyB");
   await page.keyboard.press("KeyC");
   await page.getByRole("button", { name: "Stop recording", exact: true }).click();
-  const recordingOptions = page.locator(".macro-record-options");
-  await expect(recordingOptions).not.toHaveAttribute("open", "");
-  await page.getByText("Recording options", { exact: true }).click();
   await expect(page.getByText(/46 source events, 50 encoded pairs, 10 long-delay extensions/)).toHaveCount(0);
   await choosePolicy("Default · 10 ms");
   const captureTab = page.getByRole("checkbox", { name: /Record Tab/ });
@@ -49,7 +46,7 @@ test("local input recording preserves policies through save and export without d
   await expect(surface).toBeFocused();
   await expect(captureTab).toBeDisabled();
   await page.keyboard.press("Tab");
-  await expect(surface).toHaveText("⌨ / 🖱");
+  await expect(surface).toContainText("Press Record, then keys or clicks here.");
   await expect(page.getByRole("button", { name: "Start recording", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "Save to library", exact: true }).click();
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
@@ -69,7 +66,6 @@ test("local input recording preserves policies through save and export without d
     { type: "keyboard", key_code: "Tab", action: "down", delay_ms: 10 },
     { type: "keyboard", key_code: "Tab", action: "up", delay_ms: 10 },
   ]);
-  await page.getByText("Macro options", { exact: true }).click();
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export saved macro", exact: true }).click();
   const stream = await (await downloadPromise).createReadStream();
@@ -87,19 +83,17 @@ for (const width of [1280, 620]) {
     await page.getByRole("link", { name: "Macros", exact: true }).click();
     await page.getByRole("button", { name: "New macro", exact: true }).click();
     await page.getByLabel("Macro name", { exact: true }).fill("Visual recording");
-    const options = page.locator(".macro-record-options");
-    await expect(options).not.toHaveAttribute("open", "");
-    await expect(page.getByRole("checkbox", { name: "Record Tab", exact: true })).not.toBeVisible();
+    await expect(page.getByRole("checkbox", { name: "Record Tab", exact: true })).toBeVisible();
     const surface = page.getByRole("region", { name: "Local input capture", exact: true });
     await expect(surface).toHaveAccessibleDescription("Press keys or click here.");
     const record = page.getByRole("button", { name: "Start recording", exact: true });
     await expect(record).toHaveText("● Record");
     await record.click();
-    await expect(page.locator(".macro-record-indicator.active")).toHaveText("● Recording");
+    await expect(surface).toContainText("Recording · 0 presses");
     await page.keyboard.press("KeyE");
-    await expect(surface).toHaveText("Recording · 1 press");
+    await expect(surface).toContainText("Recording · 1 press");
     await page.keyboard.press("KeyS");
-    await expect(surface).toHaveText("Recording · 2 presses");
+    await expect(surface).toContainText("Recording · 2 presses");
     await page.getByRole("button", { name: "Stop recording", exact: true }).click();
     await expect(page.getByRole("region", { name: "Local recording", exact: true }).getByRole("status")).toHaveText("2 presses");
     const timeline = page.getByRole("list", { name: "Ordered timeline", exact: true });
@@ -116,8 +110,6 @@ for (const width of [1280, 620]) {
     await page.screenshot({ path: testInfo.outputPath(`recorder-${width}.png`) });
     expect(await page.locator(".macro-recorder").evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await page.getByText("Recording options", { exact: true }).click();
-    await expect(page.getByRole("checkbox", { name: "Record Tab", exact: true })).toBeVisible();
     expect(await page.evaluate(() => window.__routingTest.calls)).toEqual([]);
   });
 }
@@ -205,8 +197,6 @@ test("T6 F/D/S ten-event recording stages and applies strict mock transport with
     ]).flat(), eligible: false },
   ];
   for (const item of imports) {
-    const options = page.locator(".macro-options");
-    if (!await options.evaluate(element => (element as HTMLDetailsElement).open)) await page.getByText("Macro options", { exact: true }).click();
     await expect(page.getByRole("button", { name: "Import JSON", exact: true })).toBeEnabled();
     await page.getByLabel("Import macro JSON", { exact: true }).setInputFiles({ name: "macro.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ version: 1, name: item.name, events: item.events })) });
     await expect(page.getByLabel("Macro name", { exact: true })).toHaveValue(item.name);
@@ -482,13 +472,12 @@ for (const mode of [1, 2] as const) {
 }
 
 for (const width of [1280, 620]) {
-  test(`open macro options remain readable and bounded at ${width}px`, async ({ page }, testInfo) => {
+  test(`macro file actions remain readable and bounded at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/e2e.html");
     await page.getByRole("link", { name: "Macros", exact: true }).click();
     await page.getByRole("button", { name: "New macro", exact: true }).click();
-    await page.getByText("Macro options", { exact: true }).click();
-    const options = page.locator(".macro-options");
+    const options = page.getByRole("article", { name: "Macro library", exact: true });
     const importButton = page.getByRole("button", { name: "Import JSON", exact: true });
     await expect(importButton).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath(`options-${width}.png`) });
@@ -545,7 +534,7 @@ for (const width of [1280, 620]) {
     await page.getByRole("link", { name: "Macros", exact: true }).click();
     await page.getByRole("button", { name: "New macro", exact: true }).click();
     await page.getByLabel("Macro name", { exact: true }).fill("Five-button sequence");
-    await expect(page.getByRole("button", { name: "Export saved macro" })).not.toBeVisible();
+    await expect(page.getByRole("button", { name: "Export saved macro" })).toBeDisabled();
     for (const name of ["Left", "Right", "Middle", "Back", "Forward"]) {
       const choice = page.getByRole("button", { name: `${name} click`, exact: true });
       await choice.focus();
@@ -566,10 +555,12 @@ for (const width of [1280, 620]) {
       for (let parent = element.parentElement; parent; parent = parent.parentElement) parent.scrollTop = 0;
     });
     await page.screenshot({ path: testInfo.outputPath(`premium-${width}.png`), fullPage: true });
-    const options = page.getByText("Macro options", { exact: true });
-    await options.focus();
+    const importButton = page.getByRole("button", { name: "Import JSON" });
+    await importButton.focus();
+    await expect(importButton).toBeFocused();
+    const chooser = page.waitForEvent("filechooser");
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("button", { name: "Import JSON" })).toBeVisible();
+    await chooser;
     await expect(page.getByRole("button", { name: "Export saved macro" })).toBeEnabled();
     await expect(page.getByText("Advanced events and recording")).not.toBeVisible();
   });

@@ -19,6 +19,17 @@ const OWN_HUE = "#b05cff";
 // Button anchors in photo pixels (638x1220), in physical button order 1-7.
 export const BUTTON_ANCHORS = [[150, 235], [488, 190], [345, 268], [20, 642], [19, 748], [320, 490], [320, 592]] as const;
 
+// Key surfaces in photo pixels, traced on the photo's seams, in the same order.
+const BUTTON_SHAPES = [
+  "M313 13C230 18 140 52 84 93C52 120 43 155 39 205C33 290 31 360 31 430L33 530Q35 543 52 544L269 549V170Q269 137 300 137H313Z",
+  "M325 13C408 18 498 52 554 93C586 120 595 155 599 205C605 290 607 360 607 430L605 530Q603 543 586 544L369 549V170Q369 137 338 137H325Z",
+  "M301 137H337Q363 137 363 163V343H275V163Q275 137 301 137Z",
+  "M12 593H28V691H14Q4 691 4 681L6 603Q7 593 12 593Z",
+  "M14 699H28V796H8L4 709Q4 699 14 699Z",
+  "M308 445H330Q347 445 347 462V518Q347 535 330 535H308Q291 535 291 518V462Q291 445 308 445Z",
+  "M308 547H330Q347 547 347 564V619Q347 636 330 636H308Q291 636 291 619V564Q291 547 308 547Z",
+];
+
 export function MouseScene({ view, stageColors = [], activeStage = 0, lighting, pressed = [] }: MouseSceneProps) {
   const lit = view === "lighting" ? lighting : undefined;
   const hue = lit?.mode === NEON || lit?.mode === COLOR_BREATHING;
@@ -47,17 +58,25 @@ export function MouseScene({ view, stageColors = [], activeStage = 0, lighting, 
         <div className="mouse-body"><div className="mouse-photo" /><div className="mouse-shade mouse-mask" /><div className="mouse-under mouse-mask" /></div>
         <div className="mouse-top"><i /></div>
         <div className="mouse-rim"><i /></div>
-        <div>
-          <span className="mouse-led" />
-          {BUTTON_ANCHORS.map(([x, y], index) => (
-            <span
-              key={index}
-              className={`mouse-button${pressed.includes(index + 1) ? " is-pressed" : ""}`}
-              data-button={index + 1}
-              style={{ left: `${(x / 638) * 100}%`, top: `${(y / 1220) * 100}%` }}
-            />
-          ))}
+        <div className="mouse-keys">
+          <div className="mouse-mask">
+            <svg viewBox="0 0 638 1220" preserveAspectRatio="none">
+              <radialGradient id="mouse-key-light" r="0.7">
+                <stop offset="0" className="key-core" />
+                <stop offset="1" className="key-edge" />
+              </radialGradient>
+              {BUTTON_SHAPES.map((shape, index) => (
+                <path
+                  key={index}
+                  d={shape}
+                  className={`mouse-button${pressed.includes(index + 1) ? " is-pressed" : ""}`}
+                  data-button={index + 1}
+                />
+              ))}
+            </svg>
+          </div>
         </div>
+        <div><span className="mouse-led" /></div>
       </div>
       <div className="scene-line">
         <div className="scene-segments">
