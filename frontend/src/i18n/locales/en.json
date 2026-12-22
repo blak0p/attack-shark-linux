@@ -117,7 +117,6 @@
     "customColor": "Custom color",
     "speed": "{{label}} speed",
     "effectSelect": "Lighting effect",
-    "selectEffect": "Select effect",
     "slow": "Slow",
     "medium": "Medium",
     "fast": "Fast",
@@ -219,9 +218,7 @@
     "updatesManagedBy": "Managed by {{manager}}",
     "interface": "Interface",
     "battery": "Battery charge",
-    "serial": "Serial identifier",
-    "updatesHint": "Look for a new version and USB permission changes.",
-    "details": "Details"
+    "serial": "Serial identifier"
   },
   "remap": {
     "actions": {
@@ -314,7 +311,6 @@
     "changed": "Changed",
     "noPending": "No pending changes",
     "draftPending": "Remap draft pending confirmation",
-    "notForButton1": "Not for button 1",
     "pressHint": "Press a button on your mouse to see it here."
   },
   "macro": {
@@ -339,7 +335,6 @@
     "details": "Macro details",
     "editor": "Macro editor",
     "untitled": "Untitled macro",
-    "options": "Macro options",
     "importJson": "Import macro JSON",
     "importButton": "Import JSON",
     "export": "Export saved macro",
@@ -347,7 +342,6 @@
     "name": "Macro name",
     "recording": "Local recording",
     "record": "Record",
-    "indicatorRecording": "● Recording",
     "indicatorReady": "○ Ready",
     "delay": "Recording delay",
     "delayMin": "Minimum · 0 local ms",
@@ -360,7 +354,6 @@
     "capture": "Local input capture",
     "recordingCount_one": "Recording · {{count}} press",
     "recordingCount_other": "Recording · {{count}} presses",
-    "recordingOptions": "Recording options",
     "recordTab": "Record Tab",
     "composer": "Complete click composer",
     "addClickTitle": "Add a complete click",
@@ -485,8 +478,7 @@
       "selected": "Selected:",
       "profile": "Profile",
       "add": "Add"
-    },
-    "subtitle": "Switch the mouse profile when a game starts and go back when it closes."
+    }
   },
   "notices": {
     "dpiApplied": "DPI applied.",

@@ -117,7 +117,6 @@
     "customColor": "Color personalizado",
     "speed": "Velocidad de {{label}}",
     "effectSelect": "Efecto de iluminación",
-    "selectEffect": "Elige un efecto",
     "slow": "Lenta",
     "medium": "Media",
     "fast": "Rápida",
@@ -220,9 +219,7 @@
     "updatesManagedBy": "Gestionadas por {{manager}}",
     "interface": "Interfaz",
     "battery": "Carga de la batería",
-    "serial": "Número de serie",
-    "updatesHint": "Busca una versión nueva y cambios en los permisos USB.",
-    "details": "Detalles"
+    "serial": "Número de serie"
   },
   "remap": {
     "actions": {
@@ -315,7 +312,6 @@
     "changed": "Cambiado",
     "noPending": "No hay cambios pendientes",
     "draftPending": "Hay cambios de botones sin aplicar",
-    "notForButton1": "No disponible en el botón 1",
     "pressHint": "Pulsa un botón de tu mouse para verlo aquí."
   },
   "macro": {
@@ -341,7 +337,6 @@
     "details": "Detalles de la macro",
     "editor": "Editor de macros",
     "untitled": "Macro sin título",
-    "options": "Opciones de la macro",
     "importJson": "Importar JSON de macro",
     "importButton": "Importar JSON",
     "export": "Exportar macro guardada",
@@ -349,7 +344,6 @@
     "name": "Nombre de la macro",
     "recording": "Grabación local",
     "record": "Grabar",
-    "indicatorRecording": "● Grabando",
     "indicatorReady": "○ Listo",
     "delay": "Demora de grabación",
     "delayMin": "Mínima · 0 ms locales",
@@ -363,7 +357,6 @@
     "recordingCount_one": "Grabando · {{count}} pulsación",
     "recordingCount_many": "Grabando · {{count}} pulsaciones",
     "recordingCount_other": "Grabando · {{count}} pulsaciones",
-    "recordingOptions": "Opciones de grabación",
     "recordTab": "Grabar Tab",
     "composer": "Compositor de clics completos",
     "addClickTitle": "Agregar un clic completo",
@@ -488,8 +481,7 @@
       "selected": "Seleccionado:",
       "profile": "Perfil",
       "add": "Agregar"
-    },
-    "subtitle": "Cambia el perfil del mouse al abrir un juego y vuelve al cerrarlo."
+    }
   },
   "notices": {
     "dpiApplied": "DPI aplicado.",
