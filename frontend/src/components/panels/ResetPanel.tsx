@@ -44,12 +44,11 @@ export function ResetPanel({
         <div
           role="alertdialog"
           aria-label={t("reset.confirmLabel")}
-          className="group"
-          style={{ marginTop: 14 }}
+          className="reset-confirm"
         >
           <p>{t("reset.warning")}</p>
-          <details className="group"><summary>{t("reset.details")}</summary>
-          <p style={{ margin: 0 }}>
+          <details><summary>{t("reset.details")}</summary>
+          <p>
             {t("reset.detailsBody")}
           </p>
           </details>
@@ -57,7 +56,7 @@ export function ResetPanel({
             <button type="button" className="button" onClick={onCancel}>
               {t("reset.cancel")}
             </button>
-            <button type="button" className="button primary" onClick={onConfirm}>
+            <button type="button" className="button danger" onClick={onConfirm}>
               {t("reset.confirm")}
             </button>
           </div>

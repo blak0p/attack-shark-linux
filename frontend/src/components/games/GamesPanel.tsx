@@ -154,34 +154,32 @@ export function GamesPanel({ service }: { service: Partial<WatcherService> & Par
       <div className="games-cardrow">
         <div><strong id="games-rules-title">{t('games.rulesTitle')}</strong>
           <span className="help">{t('games.rulesHelp')}</span></div>
+        <button type="button" className="button primary" disabled={controlsDisabled || !profiles.length} onClick={openDialog}>{t('games.add')}</button>
       </div>
       {rules.length === 0 ? (loaded && <div className="games-empty"><strong>{t('games.emptyTitle')}</strong>{t('games.emptyHelp')}</div>) :
-        <table className="games-table"><thead><tr>
+        <div className="games-rules"><table className="games-table"><thead><tr>
           <th scope="col">#</th><th scope="col">{t('games.colName')}</th><th scope="col">{t('games.colProfile')}</th>
-          <th scope="col"><span style={{ position: 'absolute', left: -9999 }}>{t('games.colActions')}</span></th></tr></thead>
+          <th scope="col"><span className="sr-only">{t('games.colActions')}</span></th></tr></thead>
           <tbody>{rules.map((rule, index) => {
             const known = nameOf(rule.ProfileID) !== undefined;
             const primary = rule.Name || rule.Executable;
             const secondary = rule.Folder || rule.Executable;
             return <tr key={`${rule.Folder}\n${rule.Executable}`}>
-              <td className="n">{index + 1}</td>
+              <td className="n"><span>{index + 1}</span></td>
               <td><strong className="games-name">{primary}</strong>
-                {secondary !== primary && <span className="games-sub">{secondary}</span>}</td>
+                {secondary !== primary && <span className="games-sub" title={secondary}>{secondary}</span>}</td>
               <td><span className={`games-profile-select${known ? '' : ' invalid'}`}>
                 <GnomeSelect aria-label={t('games.profileFor', { name: primary })} value={rule.ProfileID} placeholder={t('games.profileMissing')}
                   options={profileOptions} disabled={controlsDisabled}
                   onChange={value => void persist(enabled, rules.map((r, i) => i === index ? { ...r, ProfileID: value } : r))} />
               </span>{!known && loaded && <span className="help games-error">{t('games.profileGone', { name: primary })}</span>}</td>
               <td className="games-actions">
-                <button type="button" className="order" aria-label={t('games.moveUp', { name: primary })} disabled={controlsDisabled || index === 0} onClick={() => move(index, -1)}>↑</button>{' '}
-                <button type="button" className="order" aria-label={t('games.moveDown', { name: primary })} disabled={controlsDisabled || index === rules.length - 1} onClick={() => move(index, 1)}>↓</button>{' '}
-                <button type="button" className="small danger" aria-label={t('games.removeLabel', { name: primary })} disabled={controlsDisabled}
-                  onClick={() => void persist(enabled, rules.filter((_, i) => i !== index))}>{t('games.remove')}</button>
+                <button type="button" className="order" aria-label={t('games.moveUp', { name: primary })} disabled={controlsDisabled || index === 0} onClick={() => move(index, -1)}>↑</button>
+                <button type="button" className="order" aria-label={t('games.moveDown', { name: primary })} disabled={controlsDisabled || index === rules.length - 1} onClick={() => move(index, 1)}>↓</button>
+                <button type="button" className="order" aria-label={t('games.removeLabel', { name: primary })} title={t('games.remove')} disabled={controlsDisabled}
+                  onClick={() => void persist(enabled, rules.filter((_, i) => i !== index))}><span aria-hidden="true">✕</span><span className="sr-only">{t('games.remove')}</span></button>
               </td></tr>;
-          })}</tbody></table>}
-      <div className="games-addbar">
-        <button type="button" className="primary" disabled={controlsDisabled || !profiles.length} onClick={openDialog}>{t('games.add')}</button>
-      </div>
+          })}</tbody></table></div>}
       {adding && <AddGameDialog service={service} rules={rules} profileOptions={profileOptions} profile={selectedForm}
         error={error} onError={setError} onProfile={setFormProfile} onAdd={addRule} onClose={closeDialog} />}
     </section>
@@ -195,7 +193,7 @@ export function GamesPanel({ service }: { service: Partial<WatcherService> & Par
         </div>
         <div className="games-cmd">
           <code ref={commandRef} aria-label={t('games.launchCommand')}>{command}</code>
-          <button type="button" disabled={!profiles.length} onClick={() => void copyCommand()}>{t('games.copy')}</button>
+          <button type="button" className="button" disabled={!profiles.length} onClick={() => void copyCommand()}>{t('games.copy')}</button>
         </div>
         <p className={`help games-status${copy?.ok ? ' ok' : ''}`} role="status">{copy?.text}</p>
         <ol className="games-steps"><li>{t('games.step1')}</li><li>{t('games.step2')}</li><li>{t('games.step3')}</li></ol>
