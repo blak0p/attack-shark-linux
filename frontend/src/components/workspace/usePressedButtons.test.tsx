@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RemapSnapshot } from "../../desktop-contract";
-import { usePressedButtons, useWheelTurn } from "./usePressedButtons";
+import { usePressedButtons } from "./usePressedButtons";
 
 const defaults = ["left", "right", "middle", "forward", "backward", null, null];
 
@@ -262,13 +262,48 @@ describe("buttons read from the mouse", () => {
     expect(result.current).toEqual([3]);
   });
 
-  it("turns the wheel with the mouse, without counting the page event twice", () => {
+  it("turns the wheel with the mouse, and with the page once the mouse cannot be read", async () => {
     const { service, input } = mouse();
-    const { result } = renderHook(() => useWheelTurn(service));
-    act(() => { window.dispatchEvent(new WheelEvent("wheel", { deltaY: 100 })); });
-    expect(result.current).toBe(-1);
-    input(0, 1); input(0, 1);
-    act(() => { window.dispatchEvent(new WheelEvent("wheel", { deltaY: -100 })); });
-    expect(result.current).toBe(1);
+    let turn = 0;
+    const page = (deltaY: number) => act(() => { window.dispatchEvent(new WheelEvent("wheel", { deltaY })); });
+    renderHook(() => usePressedButtons(remapWith(), null, service, (steps) => { turn += steps; }));
+    page(100);
+    expect(turn).toBe(-1);
+    input(0, 1); input(0, 1); page(-100);
+    expect(turn).toBe(1);
+    service.WatchPointer.mockResolvedValue(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+    page(-100);
+    expect(turn).toBe(2);
+  });
+
+  it("releases a press the page saw before the first mouse event", () => {
+    const { service, input } = mouse();
+    const { result } = renderHook(() => usePressedButtons(remapWith(), null, service));
+    down(0); input(0); up(0); wait(200);
+    expect(result.current).toEqual([]);
+  });
+
+  it("drops held buttons when the mouse stops being readable, and lights them again later", async () => {
+    const { service, input } = mouse();
+    const { result } = renderHook(() => usePressedButtons(remapWith(), null, service));
+    input(2);
+    service.WatchPointer.mockResolvedValue(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+    expect(result.current).toEqual([]);
+    input(2);
+    expect(result.current).toEqual([2]);
+  });
+
+  it("keeps the macro button steadily lit while its macro clicks", () => {
+    const { service, input } = mouse();
+    const { result } = renderHook(() => usePressedButtons(remapWith({}, clickMacro), null, service));
+    input(1); wait(9); input(0);
+    for (let ms = 0; ms < 800; ms++) {
+      if (ms % 29 === 20) input(1);
+      if (ms % 29 === 0 && ms) input(0);
+      wait(1);
+      expect(result.current).toEqual([6]);
+    }
   });
 });

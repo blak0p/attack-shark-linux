@@ -8,7 +8,7 @@ Spec and evidence: `odd/tasks/x6-studio-redesign.md`.
 
 - [x] Redesign, live buttons and profile fix; confirmed by the maintainer on a real X6.
 - [x] README, user guide and screenshots.
-- [ ] Independent verification and native review of the live-button and profile commit.
+- [x] Independent verification (found stuck lights, fixed) and native review (approved) of the live-button and profile commit.
 - [ ] Issue labelled `status:approved` and `type:feature`; PR to `main` that closes it; CI green; merge.
 - [ ] Annotated signed tag `v1.11.0` on the merge commit; `release.yml` builds, signs and publishes.
 - [ ] Set the release body to the notes below (with the PR and issue numbers) and check the assets and `latest`.
@@ -21,6 +21,8 @@ Spec and evidence: `odd/tasks/x6-studio-redesign.md`.
 
 The app has been redesigned around your X6. The mouse is on screen in every section, glows in the color of your active DPI stage, and lights up the button you press on the real one.
 
+![Performance: the X6, its DPI stages and the DPI wheel](https://raw.githubusercontent.com/blak0p/attack-shark-linux/v1.11.0/docs/assets/screenshots/ui-performance.png)
+
 ### What's new
 
 - **See what you press.** Every button on the mouse lights up on screen, including the side buttons and the wheel click, and the drawn wheel turns with yours. A button running a click macro lights itself, not the click it sends. This is read-only and happens only while the window has focus.
@@ -28,6 +30,16 @@ The app has been redesigned around your X6. The mouse is on screen in every sect
 - **Everything redrawn.** New selectors, switches and an in-app color picker. Lighting shows every effect at a glance, button remapping points at each button on the mouse, and Macros and Games use the full width. The interface now grows with the window.
 - **Smoother sliders.** Controls move freely and are sent to the mouse once, half a second after you stop. Before, each step was sent and could interrupt the movement.
 - **An open macro can be closed** without picking another one.
+
+### Screenshots
+
+![Lighting](https://raw.githubusercontent.com/blak0p/attack-shark-linux/v1.11.0/docs/assets/screenshots/ui-lighting.png)
+
+![Button remapping](https://raw.githubusercontent.com/blak0p/attack-shark-linux/v1.11.0/docs/assets/screenshots/ui-button-remapping.png)
+
+![Macros](https://raw.githubusercontent.com/blak0p/attack-shark-linux/v1.11.0/docs/assets/screenshots/ui-macros.png)
+
+![Games](https://raw.githubusercontent.com/blak0p/attack-shark-linux/v1.11.0/docs/assets/screenshots/ui-games.png)
 
 ### Fixes
 
@@ -38,7 +50,7 @@ The app has been redesigned around your X6. The mouse is on screen in every sect
 - Stage colors are now edited in Lighting, with the effects that show them.
 - Buttons assigned to keyboard, media or browser actions, and macros made only of keys, do not light up on screen.
 
-**PR:** #PR (closes #ISSUE).
+**PR:** #PR (closes #304).
 
 **Full changelog:** https://github.com/blak0p/attack-shark-linux/compare/v1.10.0...v1.11.0
 

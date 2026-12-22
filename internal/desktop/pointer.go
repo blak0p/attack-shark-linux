@@ -2,6 +2,7 @@ package desktop
 
 import (
 	"context"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -51,6 +52,9 @@ func (s *Service) WatchPointer() bool {
 		})
 		c.mu.Lock()
 		expiry.Stop()
+		if err != nil && !c.failed {
+			slog.Warn("mouse buttons cannot be read; using window input", "error", err)
+		}
 		c.expiry, c.failed = nil, err != nil
 		c.mu.Unlock()
 	}()

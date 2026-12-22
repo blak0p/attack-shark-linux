@@ -27,10 +27,12 @@ const appliedMacros = (remap?: RemapSnapshot | null): MacroDraft[] => {
  * Held buttons, each kept at least MIN_LIT_MS so a quick click is visible. They come from the mouse
  * itself when the backend can read it: WebKitGTK reports the side buttons as left clicks.
  */
-function useHeldButtons(macros: MacroDraft[], service?: Partial<PointerService>): number[] {
+function useHeldButtons(macros: MacroDraft[], service?: Partial<PointerService>, onWheel?: (steps: number) => void): number[] {
   const [lit, setLit] = useState<number[]>([]);
   const latestMacros = useRef(macros);
   latestMacros.current = macros;
+  const latestWheel = useRef(onWheel);
+  latestWheel.current = onWheel;
 
   useEffect(() => {
     const since = new Map<number, number>();
@@ -48,6 +50,11 @@ function useHeldButtons(macros: MacroDraft[], service?: Partial<PointerService>)
       if (left <= 0) drop(button);
       else releases.set(button, setTimeout(() => drop(button), left));
     };
+    // A running macro clicks many times per second: its button stays lit until the clicks stop.
+    const pulse = (button: number) => {
+      press(button);
+      releases.set(button, setTimeout(() => drop(button), MIN_LIT_MS));
+    };
     const sync = (mask: number) => DOM_BITS.forEach((bit, button) => (mask & bit ? press(button) : release(button)));
 
     // A click a macro can also send waits until its length tells which button it came from.
@@ -55,7 +62,8 @@ function useHeldButtons(macros: MacroDraft[], service?: Partial<PointerService>)
     let hardware = false;
     let held = 0;
     const onHardware = (mask: number) => {
-      hardware = true;
+      // Either source may miss the release of a press the other one saw.
+      if (!hardware) { clear(); hardware = true; }
       if (!document.hasFocus()) mask = 0;
       DOM_BITS.forEach((bit, button) => {
         const down = !!(mask & bit);
@@ -68,18 +76,26 @@ function useHeldButtons(macros: MacroDraft[], service?: Partial<PointerService>)
         } else if (undecided.has(button)) {
           clearTimeout(undecided.get(button));
           undecided.delete(button);
-          sources.forEach((macro) => { press(MACRO_ENTRY + macro.Button); release(MACRO_ENTRY + macro.Button); });
+          sources.forEach((macro) => pulse(MACRO_ENTRY + macro.Button));
         } else {
           release(button);
         }
       });
       held = mask;
     };
+    const lose = () => { if (hardware) { clear(); hardware = false; } };
     const watch = () => {
       if (!service?.WatchPointer || document.visibilityState === "hidden" || !document.hasFocus()) return;
-      service.WatchPointer().then((available) => { if (!available) hardware = false; }, () => { hardware = false; });
+      service.WatchPointer().then((available) => { if (!available) lose(); }, lose);
     };
-    const unsubscribe = service?.OnPointerInput?.((input) => onHardware(input.Buttons));
+    const unsubscribe = service?.OnPointerInput?.((input) => {
+      onHardware(input.Buttons);
+      if (input.Wheel && document.hasFocus()) latestWheel.current?.(input.Wheel);
+    });
+    const onPageWheel = (event: Event) => {
+      const { deltaY } = event as WheelEvent;
+      if (!hardware && deltaY) latestWheel.current?.(-Math.sign(deltaY));
+    };
     const renewal = setInterval(watch, WATCH_MS);
     watch();
 
@@ -105,7 +121,7 @@ function useHeldButtons(macros: MacroDraft[], service?: Partial<PointerService>)
     const options = { capture: true, passive: true };
     const listeners: [EventTarget, string, EventListener][] = [
       [window, "pointerdown", onPointer], [window, "pointerup", onPointer], [window, "pointermove", onPointer],
-      [window, "pointercancel", clear], [window, "blur", onBlur], [window, "focus", onFocus], [document, "visibilitychange", clear],
+      [window, "wheel", onPageWheel], [window, "pointercancel", clear], [window, "blur", onBlur], [window, "focus", onFocus], [document, "visibilitychange", clear],
     ];
     listeners.forEach(([target, type, listener]) => target.addEventListener(type, listener, options));
     return () => {
@@ -162,10 +178,13 @@ function useStageFlash(observedStage?: number | null): RemapAction | null {
   return flash?.action ?? null;
 }
 
-/** Feeds the scene's pressed-button highlight with physical button numbers 1-7. */
-export function usePressedButtons(remap?: RemapSnapshot | null, observedStage?: number | null, service?: Partial<PointerService>): number[] {
+/**
+ * Feeds the scene's pressed-button highlight with physical button numbers 1-7.
+ * onWheel receives wheel steps, up as positive.
+ */
+export function usePressedButtons(remap?: RemapSnapshot | null, observedStage?: number | null, service?: Partial<PointerService>, onWheel?: (steps: number) => void): number[] {
   const running = appliedMacros(remap);
-  const held = useHeldButtons(running, service);
+  const held = useHeldButtons(running, service, onWheel);
   const flash = useStageFlash(observedStage);
   const actions = new Set<RemapAction>(held.filter((entry) => entry < MACRO_ENTRY).map((button) => DOM_ACTIONS[button]));
   if (flash) actions.add(flash);
@@ -175,18 +194,4 @@ export function usePressedButtons(remap?: RemapSnapshot | null, observedStage?: 
     const action = remap?.Applied.Buttons.find((candidate) => candidate.Button === button)?.Action ?? fallback;
     return held.includes(MACRO_ENTRY + button) || (!macros.includes(button) && actions.has(action)) ? [button] : [];
   });
-}
-
-/** Counts wheel steps, up as positive, so the drawn wheel turns with the real one. */
-export function useWheelTurn(service?: Partial<PointerService>): number {
-  const [turn, setTurn] = useState(0);
-  useEffect(() => {
-    let hardware = false;
-    const add = (steps: number) => { if (steps) setTurn((current) => current + steps); };
-    const unsubscribe = service?.OnPointerInput?.((input) => { hardware = true; if (document.hasFocus()) add(input.Wheel); });
-    const onWheel = (event: WheelEvent) => { if (!hardware) add(-Math.sign(event.deltaY)); };
-    window.addEventListener("wheel", onWheel, { capture: true, passive: true });
-    return () => { window.removeEventListener("wheel", onWheel, { capture: true }); unsubscribe?.(); };
-  }, [service]);
-  return turn;
 }

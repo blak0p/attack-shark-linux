@@ -17,7 +17,7 @@ import { PowerSettingsPanel } from "./components/panels/PowerSettingsPanel";
 import { SleepPanel } from "./components/panels/SleepPanel";
 import { MouseFeaturesPanel } from "./components/panels/MouseFeaturesPanel";
 import { LightingPanel, lightingColor, lightingSpeed } from "./components/panels/LightingPanel";
-import { usePressedButtons, useWheelTurn } from "./components/workspace/usePressedButtons";
+import { usePressedButtons } from "./components/workspace/usePressedButtons";
 import { DeviceSectionContext } from "./components/workspace/device-section-context";
 import { ButtonRemapPanel } from "./components/panels/ButtonRemapPanel";
 import { DeviceStatusPanel } from "./components/panels/DeviceStatusPanel";
@@ -91,8 +91,8 @@ export function App({ service }: { service: DesktopService }) {
     snapshot?.Error.Code !== "device_disconnected" && snapshot?.Error.Code !== "permission_denied";
   const assignmentScope = useMemo(() => ({ service, selectedBinding, assignmentAvailable }), [service, selectedBinding, assignmentAvailable]);
 
-  const pressed = usePressedButtons(remap, snapshot?.ObservedStage, service);
-  const wheelTurn = useWheelTurn(service);
+  const [wheelTurn, setWheelTurn] = useState(0);
+  const pressed = usePressedButtons(remap, snapshot?.ObservedStage, service, (steps) => setWheelTurn((turn) => turn + steps));
 
   const macroWorkspace = (
     <WorkspaceView key="macros" id="macros" title={t("nav.macros")}>

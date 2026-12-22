@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/blak0p/attack-shark-linux/internal/transport"
 )
@@ -43,5 +44,30 @@ func TestHidrawReadPointerUsesOnlyTheMouseInterface(t *testing.T) {
 				t.Fatalf("err=%v reports=%d opened=%t closed=%t", err, reports, opened, node.closed)
 			}
 		})
+	}
+}
+
+func TestHidrawReadPointerStopsWhenItsLeaseEnds(t *testing.T) {
+	node := &fakeHidrawNode{block: make(chan struct{})}
+	opener := fakeHidrawOpener{nodes: map[string]hidrawNode{}}
+	backend, root := hidrawBackendForFixture(t, opener)
+	opener.nodes[filepath.Join(root, "dev/hidraw3")] = node
+	if _, err := backend.Enumerate(context.Background(), fixtureDongleMatch()); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() {
+		// The fixture exposes one interface, which is enough to exercise the read.
+		done <- backend.ReadPointer(ctx, transport.InputSource{Path: "1:1-4"}, transport.InputDescriptor{InterfaceNumber: 2, UsagePage: 1, Usage: 0x80}, cancel, func([]byte) {})
+	}()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("ReadPointer() = %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("a pending read outlived its context")
 	}
 }
