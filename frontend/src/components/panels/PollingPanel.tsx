@@ -42,7 +42,7 @@ export function PollingPanel({
       <div className="segmented" role="radiogroup" aria-label={t("polling.title")}>
         {rates.map((rate) => {
           const isSelected = snapshot.Desired === rate;
-          const displayLabel = rate >= 1000 ? "1,000 Hz" : `${rate} Hz`;
+          const displayLabel = rate >= 1000 ? "1,000 Hz" : String(rate);
           return (
             <button
               key={rate}
@@ -59,6 +59,7 @@ export function PollingPanel({
           );
         })}
       </div>
+      <p className="hint">{t("polling.interval", { ms: 1000 / snapshot.Desired })}</p>
       {!feedbackManaged && <div className="status" role="status" aria-label={t("polling.status")}>
         {snapshot.Firmware === "pending" ? (
           <>

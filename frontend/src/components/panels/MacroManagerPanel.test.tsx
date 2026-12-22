@@ -40,6 +40,23 @@ it("uses a styled recording policy menu and preserves take policy selection", as
     { type: "keyboard", key_code: "KeyF", action: "up", delay_ms: 0 }]));
 });
 
+it("closes an open macro, saying so when changes would be lost", async () => {
+  const service = serviceFor();
+  render(<MacroManagerPanel service={service} />);
+  const entry = await screen.findByRole("button", { name: "Clicks · 2 events" });
+  fireEvent.click(entry);
+  await screen.findByDisplayValue("Clicks");
+  fireEvent.click(screen.getByRole("button", { name: "Close", exact: true }));
+  expect(screen.queryByDisplayValue("Clicks")).not.toBeInTheDocument();
+  expect(entry).toHaveAttribute("aria-pressed", "false");
+
+  fireEvent.click(entry);
+  fireEvent.change(await screen.findByDisplayValue("Clicks"), { target: { value: "Other" } });
+  fireEvent.click(screen.getByRole("button", { name: "Close without saving" }));
+  expect(screen.queryByDisplayValue("Other")).not.toBeInTheDocument();
+  expect(service.UpdateMacro).not.toHaveBeenCalled();
+});
+
 it("shows one keypress without changing raw actions or saved delays", async () => {
   const events: Macro["events"] = [
     { type: "keyboard", key_code: "KeyF", action: "down", delay_ms: 10 },
@@ -105,12 +122,10 @@ it("uses uniform down/up slots for chords without reordering, merging or inventi
   await waitFor(() => expect(service.UpdateMacro).toHaveBeenCalledWith("one", "Chord", events));
 });
 
-it("keeps recording visually concise with optional technical details", async () => {
+it("keeps recording visually concise with Record Tab always visible", async () => {
   render(<MacroManagerPanel service={serviceFor()} />);
   fireEvent.click(await screen.findByRole("button", { name: "Clicks · 2 events" }));
-  const options = (await screen.findByText("Recording options")).closest("details");
-  expect(options).not.toHaveAttribute("open");
-  expect(screen.getByRole("checkbox", { name: /Record Tab/, hidden: true }).closest("details")).toBe(options);
+  expect(await screen.findByRole("checkbox", { name: "Record Tab" })).toBeVisible();
   expect(screen.queryByText(/46 source events/)).not.toBeInTheDocument();
   expect(screen.getByRole("region", { name: "Local input capture" })).toHaveAccessibleDescription("Press keys or click here.");
   expect(screen.getByRole("button", { name: "Start recording" })).toHaveTextContent("Record");
@@ -252,7 +267,7 @@ it("records opted-in Tab and Escape, finishes held modifiers once, and restores 
   time = 120;
   expect(fireEvent.keyDown(surface, { code: "Tab" })).toBe(false);
   expect(fireEvent.keyUp(surface, { code: "Tab" })).toBe(false);
-  expect(surface).toHaveTextContent("⌨ / 🖱");
+  expect(surface).toHaveTextContent("Press Record, then keys or clicks here.");
   fireEvent.blur(surface); // duplicate stop must not append anything again
   act(() => queued(0));
   expect(screen.getByRole("button", { name: "Start recording" })).toHaveFocus();
@@ -340,13 +355,7 @@ it("keeps oversize drafts savable locally with visible source/pair/extension saf
   await waitFor(() => expect(service.UpdateMacro).toHaveBeenCalledWith("one", "Oversize", events));
 });
 
-const openOptions = () => {
-  const summary = screen.getByText("Macro options");
-  if (!(summary.parentElement as HTMLDetailsElement).open) fireEvent.click(summary);
-};
-
 const upload = (text: string) => {
-  openOptions();
   const file = new File([text], "macro.json", { type: "application/json" });
   Object.defineProperty(file, "text", { value: async () => text });
   fireEvent.change(screen.getByLabelText("Import macro JSON"), { target: { files: [file] } });
@@ -445,7 +454,6 @@ it("renders styled Import JSON button that triggers hidden file input dialog", a
   const service = serviceFor();
   render(<MacroManagerPanel service={service} />);
   await screen.findByRole("button", { name: "Clicks · 2 events" });
-  openOptions();
   const fileInput = screen.getByLabelText("Import macro JSON");
   expect(fileInput).toHaveAttribute("type", "file");
   expect(fileInput).toHaveStyle({ display: "none" });
@@ -563,7 +571,6 @@ it("rejects oversized uploads before reading and preserves library", async () =>
   const service = serviceFor();
   render(<MacroManagerPanel service={service} />);
   await screen.findByRole("button", { name: "Clicks · 2 events" });
-  openOptions();
   const input = screen.getByLabelText("Import macro JSON");
   const file = new File([], "large.json");
   const read = vi.fn().mockRejectedValue(new Error("File unreadable"));
@@ -583,7 +590,6 @@ it("locks pending imports and ignores file read after service replacement", asyn
   await screen.findByRole("button", { name: "Clicks · 2 events" });
   const file = new File([], "macro.json");
   Object.defineProperty(file, "text", { value: () => pending });
-  openOptions();
   fireEvent.change(screen.getByLabelText("Import macro JSON"), { target: { files: [file] } });
   expect(screen.getByRole("button", { name: "Import JSON" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "New macro" })).toBeDisabled();
@@ -603,7 +609,6 @@ it("downloads only the saved macro without ID", async () => {
   render(<MacroManagerPanel service={service} />);
   fireEvent.click(await screen.findByRole("button", { name: "Clicks · 2 events" }));
   await screen.findByDisplayValue("Clicks");
-  openOptions();
   fireEvent.click(screen.getByRole("button", { name: "Export saved macro" }));
   const text = await new Promise<string>((resolve) => {
     const reader = new FileReader();
@@ -664,7 +669,7 @@ it.each(["new", "select"] as const)("recovers from a stalled read via %s without
   expect(save).toBeDisabled();
   fireEvent.click(start);
   fireEvent.click(save);
-  expect(screen.getByRole("region", { name: "Local input capture" })).toHaveTextContent("⌨ / 🖱");
+  expect(screen.getByRole("region", { name: "Local input capture" })).toHaveTextContent("Press Record, then keys or clicks here.");
   expect(service.UpdateMacro).not.toHaveBeenCalled();
   expect(screen.getByRole("button", { name: "New macro" })).toBeEnabled();
   expect(cards[1]).toBeEnabled();

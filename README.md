@@ -20,10 +20,12 @@ Go + [Wails v3](https://wails.io) (backend) and React + Vite (frontend).
 - **Multi-device inventory** over kernel-backed hidraw, with selection by serial.
 - **Live status monitoring** — battery heartbeats and physical DPI button
   changes are pushed to the UI as they arrive from the dongle.
+- **The mouse on screen** — an original drawing of the X6 follows you through every section,
+  glows in the active stage color, and lights the button you press on the real mouse.
 - **DPI configuration** — up to 8 stages, 50–26000 in 50-unit steps, with
-  per-stage colors and an active-stage circle UI.
+  per-stage colors, a DPI wheel and exact typed values.
 - **Apply on demand** — writes the 56-byte configuration report over hidraw
-  (`SET_REPORT`), with debounced auto-sync after one second of inactivity.
+  (`SET_REPORT`) once, half a second after you stop moving a control.
 - **Per-device persistence** — versioned device profiles are stored locally and
   survive restarts, with factory-defaults restore. This is local persistence,
   not on-device profiles.
@@ -50,8 +52,12 @@ See [docs/user-guide.md](docs/user-guide.md) for detailed feature descriptions a
 | <a href="docs/assets/screenshots/ui-controls.png"><img src="docs/assets/screenshots/ui-controls.png" width="440" alt="Controls View" /></a> | <a href="docs/assets/screenshots/ui-button-remapping.png"><img src="docs/assets/screenshots/ui-button-remapping.png" width="440" alt="Button Remapping View" /></a> |
 
 <details>
-<summary><b>Device & Maintenance View</b></summary>
+<summary><b>Macros, Games and Device</b></summary>
 <br>
+
+<a href="docs/assets/screenshots/ui-macros.png"><img src="docs/assets/screenshots/ui-macros.png" width="700" alt="Macros View" /></a>
+
+<a href="docs/assets/screenshots/ui-games.png"><img src="docs/assets/screenshots/ui-games.png" width="700" alt="Games View" /></a>
 
 <a href="docs/assets/screenshots/ui-device.png"><img src="docs/assets/screenshots/ui-device.png" width="700" alt="Device View" /></a>
 </details>

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 export type MouseFeaturesPanelProps = {
@@ -23,6 +23,7 @@ export function MouseFeaturesPanel({
   children,
 }: MouseFeaturesPanelProps) {
   const { t } = useTranslation();
+  const lodName = useId();
   if (children) {
     return (
       <div className="group" role="group" aria-label={t("features.title")}>
@@ -33,7 +34,8 @@ export function MouseFeaturesPanel({
 
   return (
     <div className="group" role="group" aria-label={t("features.title")}>
-      <h2>{t("features.title")}</h2>
+      <h2 className="sr-only">{t("features.title")}</h2>
+      <p className="features-lead">{t("features.subtitle")}</p>
       <div className="rows">
         <div className="row">
           <label htmlFor="angle-snap-toggle">
@@ -66,21 +68,25 @@ export function MouseFeaturesPanel({
           />
         </div>
         <div className="row">
-          <label htmlFor="lod-select">
+          <div className="row-text">
             <strong>{t("features.lod")}</strong>
             <span>{t("features.lodHint")}</span>
-          </label>
-          <select
-            id="lod-select"
-            className="select"
-            aria-label={t("features.lod")}
-            value={String(liftDistance)}
-            disabled={disabled}
-            onChange={(event) => onLiftDistanceChange?.(Number(event.target.value))}
-          >
-            <option value="1">1 mm</option>
-            <option value="0">2 mm</option>
-          </select>
+          </div>
+          <div className="segmented seg-radio" role="radiogroup" aria-label={t("features.lod")}>
+            {/* The firmware encodes 1 mm as 1 and 2 mm as 0. */}
+            {[1, 0].map((distance) => (
+              <label key={distance}>
+                <input
+                  type="radio"
+                  name={lodName}
+                  checked={liftDistance === distance}
+                  disabled={disabled}
+                  onChange={() => onLiftDistanceChange?.(distance)}
+                />
+                <span>{distance === 1 ? "1 mm" : "2 mm"}</span>
+              </label>
+            ))}
+          </div>
         </div>
       </div>
     </div>

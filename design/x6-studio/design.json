@@ -1,0 +1,9 @@
+{
+  "title": "X6 Studio",
+  "brief": "Rediseño visual completo del configurador del Attack Shark X6 (app de escritorio Linux, 1024x768): el mouse real es el protagonista y el color de la etapa activa aparece solo como luz.",
+  "artboards": [
+    { "file": "01-estudio.html", "title": "Estudio", "tradeoff": "Claro y fotográfico, el mouse blanco manda; el LED se percibe menos que sobre fondo oscuro.", "width": 1024, "height": 768 },
+    { "file": "02-base-rgb.html", "title": "Base RGB", "tradeoff": "Oscuro, iluminado por la tira RGB de la base: la luz luce más, pero compite con los controles y se aleja de la foto oficial.", "width": 1024, "height": 768 },
+    { "file": "03-mix.html", "title": "Mix", "tradeoff": "Sala oscura con la rueda para el DPI y la tira para las etapas; a cambio, la rueda negra se ve más discreta que en claro y Juegos queda muy denso.", "width": 1024, "height": 768 }
+  ]
+}

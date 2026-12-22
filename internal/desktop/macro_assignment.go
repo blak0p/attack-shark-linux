@@ -142,10 +142,27 @@ func (s *Service) macroDraftCurrent(d *MacroDraft) bool {
 	return err == nil && m.Name == d.Name && reflect.DeepEqual(m.Events, d.Events)
 }
 
+// macroDraftAdmitted accepts a draft that matches the library, or one the mouse
+// already runs on that button: assignments are frozen copies, so a later library
+// edit or deletion must not block changes to the other buttons.
+func (s *Service) macroDraftAdmitted(d *MacroDraft, applied map[uint8]*MacroDraft) bool {
+	return s.macroDraftCurrent(d) || reflect.DeepEqual(d, applied[d.Button])
+}
+
+func appliedMacros(state *remapState) map[uint8]*MacroDraft {
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	applied := make(map[uint8]*MacroDraft, len(state.macroAppliedMap))
+	for button, draft := range state.macroAppliedMap {
+		applied[button] = cloneMacroDraft(draft)
+	}
+	return applied
+}
+
 // prevalidateMacroBound performs local admission before Apply changes visible
 // draft/revision/retry/progress state. It never invokes a command or device I/O.
 // Apply repeats freshness checks at dispatch and checks completion for races.
-func (c *remapComponent) prevalidateMacroBound(binding Binding, pending device.RemapConfig, drafts []*MacroDraft) ErrorCode {
+func (c *remapComponent) prevalidateMacroBound(binding Binding, pending device.RemapConfig, drafts []*MacroDraft, admitted func(*MacroDraft) bool) ErrorCode {
 	s := c.service
 	if !s.bindingCurrent(binding) {
 		return StaleBinding
@@ -158,7 +175,7 @@ func (c *remapComponent) prevalidateMacroBound(binding Binding, pending device.R
 		}
 		seen[draft.Button] = true
 		specs[i] = macroSpec(draft)
-		if !s.macroDraftCurrent(draft) {
+		if !admitted(draft) {
 			return InvalidConfiguration
 		}
 	}
@@ -187,8 +204,9 @@ func (c *remapComponent) applyMacroBound(binding Binding, state *remapState, rev
 		failRemap(state, StaleBinding)
 		return
 	}
+	applied := appliedMacros(state)
 	for _, draft := range drafts {
-		if !s.macroDraftCurrent(draft) {
+		if !s.macroDraftAdmitted(draft, applied) {
 			failRemap(state, InvalidConfiguration)
 			return
 		}
@@ -207,7 +225,7 @@ func (c *remapComponent) applyMacroBound(binding Binding, state *remapState, rev
 	progress, err := s.applyMacroAssignments(context.Background(), inventory, binding, pending, drafts)
 	libraryCurrent := true
 	for _, draft := range drafts {
-		if !s.macroDraftCurrent(draft) {
+		if !s.macroDraftAdmitted(draft, applied) {
 			libraryCurrent = false
 			break
 		}

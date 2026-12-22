@@ -1,0 +1,135 @@
+/* Button remapping. One action selector per button; macro edits stay in the modal until Confirm. */
+#remapping-card { padding: 0; border: 0; }
+#remapping-card > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.remap-leads { display: none; }
+
+.binding { min-width: 0; padding: 7px 0; }
+.remap-label { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.remap-label b { flex: none; font-weight: 600; color: var(--ink-2); }
+.remap-place { overflow: hidden; text-overflow: ellipsis; }
+.remap-changed { flex: none; margin-left: auto; color: #fff; font-weight: 600; }
+.remap-button-controls { min-width: 0; }
+.remap-button-controls .gnome-select-wrapper, .remap-button-controls .select { width: 100%; }
+.remap-button-controls .select { padding-left: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.015em; }
+
+.remap-notes .hint { margin: 0 0 6px; }
+.remap-notes .remap-press-hint { color: var(--dim); }
+.remap-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.remap-foot p { margin: 0 auto 0 0; font-size: 13px; color: var(--ink-2); }
+
+/* Keys lit while held on the physical mouse: instant on, short fade off. */
+.mouse-keys { filter: drop-shadow(0 0 9px var(--lc)); }
+.mouse-keys > div, .mouse-keys svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mouse-keys .key-core { stop-color: color-mix(in srgb, var(--lc) 68%, #fff); }
+.mouse-keys .key-edge { stop-color: color-mix(in srgb, var(--lc) 86%, #333); }
+.mouse-keys .mouse-button {
+  fill: url(#mouse-key-light);
+  stroke: color-mix(in srgb, var(--lc) 55%, #222);
+  stroke-width: 4;
+  opacity: 0;
+  transition: opacity 0.28s ease-out;
+}
+.mouse-keys .mouse-button.is-pressed { opacity: 0.92; transition: none; }
+/* The side keys are thin slivers past the edge: an outline would swallow them. */
+.mouse-keys .mouse-button:is([data-button="4"], [data-button="5"]) { stroke: none; fill: var(--lit); }
+
+/* The same button on this screen: its leader and label light up. */
+#remapping-card:has(.binding[data-button="1"]:is(:hover, :focus-within)) [data-lead="1"] path:not(.halo),
+#remapping-card:has(.binding[data-button="2"]:is(:hover, :focus-within)) [data-lead="2"] path:not(.halo),
+#remapping-card:has(.binding[data-button="3"]:is(:hover, :focus-within)) [data-lead="3"] path:not(.halo),
+#remapping-card:has(.binding[data-button="4"]:is(:hover, :focus-within)) [data-lead="4"] path:not(.halo),
+#remapping-card:has(.binding[data-button="5"]:is(:hover, :focus-within)) [data-lead="5"] path:not(.halo),
+#remapping-card:has(.binding[data-button="6"]:is(:hover, :focus-within)) [data-lead="6"] path:not(.halo),
+#remapping-card:has(.binding[data-button="7"]:is(:hover, :focus-within)) [data-lead="7"] path:not(.halo),
+.workspace-shell:has(.mouse-scene[data-pressed~="1"]) #remapping-card [data-lead="1"] path:not(.halo),
+.workspace-shell:has(.mouse-scene[data-pressed~="2"]) #remapping-card [data-lead="2"] path:not(.halo),
+.workspace-shell:has(.mouse-scene[data-pressed~="3"]) #remapping-card [data-lead="3"] path:not(.halo),
+.workspace-shell:has(.mouse-scene[data-pressed~="4"]) #remapping-card [data-lead="4"] path:not(.halo),
+.workspace-shell:has(.mouse-scene[data-pressed~="5"]) #remapping-card [data-lead="5"] path:not(.halo),
+.workspace-shell:has(.mouse-scene[data-pressed~="6"]) #remapping-card [data-lead="6"] path:not(.halo),
+.workspace-shell:has(.mouse-scene[data-pressed~="7"]) #remapping-card [data-lead="7"] path:not(.halo) { stroke: var(--lit); stroke-width: 2; }
+/* The select lights up with its leader. */
+#remapping-card .binding:is(:hover, :focus-within) .select:not(:disabled) { box-shadow: inset 0 -2px 0 var(--lit); }
+#remapping-card:has(.binding[data-button="1"]:is(:hover, :focus-within)) [data-lead="1"] circle,
+#remapping-card:has(.binding[data-button="2"]:is(:hover, :focus-within)) [data-lead="2"] circle,
+#remapping-card:has(.binding[data-button="3"]:is(:hover, :focus-within)) [data-lead="3"] circle,
+#remapping-card:has(.binding[data-button="4"]:is(:hover, :focus-within)) [data-lead="4"] circle,
+#remapping-card:has(.binding[data-button="5"]:is(:hover, :focus-within)) [data-lead="5"] circle,
+#remapping-card:has(.binding[data-button="6"]:is(:hover, :focus-within)) [data-lead="6"] circle,
+#remapping-card:has(.binding[data-button="7"]:is(:hover, :focus-within)) [data-lead="7"] circle,
+.workspace-shell:has(.mouse-scene[data-pressed~="1"]) #remapping-card [data-lead="1"] circle,
+.workspace-shell:has(.mouse-scene[data-pressed~="2"]) #remapping-card [data-lead="2"] circle,
+.workspace-shell:has(.mouse-scene[data-pressed~="3"]) #remapping-card [data-lead="3"] circle,
+.workspace-shell:has(.mouse-scene[data-pressed~="4"]) #remapping-card [data-lead="4"] circle,
+.workspace-shell:has(.mouse-scene[data-pressed~="5"]) #remapping-card [data-lead="5"] circle,
+.workspace-shell:has(.mouse-scene[data-pressed~="6"]) #remapping-card [data-lead="6"] circle,
+.workspace-shell:has(.mouse-scene[data-pressed~="7"]) #remapping-card [data-lead="7"] circle { fill: var(--lc); r: 6px; }
+.workspace-shell:has(.mouse-scene[data-pressed~="1"]) #remapping-card .binding[data-button="1"] .select,
+.workspace-shell:has(.mouse-scene[data-pressed~="2"]) #remapping-card .binding[data-button="2"] .select,
+.workspace-shell:has(.mouse-scene[data-pressed~="3"]) #remapping-card .binding[data-button="3"] .select,
+.workspace-shell:has(.mouse-scene[data-pressed~="4"]) #remapping-card .binding[data-button="4"] .select,
+.workspace-shell:has(.mouse-scene[data-pressed~="5"]) #remapping-card .binding[data-button="5"] .select,
+.workspace-shell:has(.mouse-scene[data-pressed~="6"]) #remapping-card .binding[data-button="6"] .select,
+.workspace-shell:has(.mouse-scene[data-pressed~="7"]) #remapping-card .binding[data-button="7"] .select { box-shadow: inset 0 -2px 0 var(--lit); }
+.workspace-shell:has(.mouse-scene[data-pressed~="1"]) #remapping-card .binding[data-button="1"] .remap-label b,
+.workspace-shell:has(.mouse-scene[data-pressed~="2"]) #remapping-card .binding[data-button="2"] .remap-label b,
+.workspace-shell:has(.mouse-scene[data-pressed~="3"]) #remapping-card .binding[data-button="3"] .remap-label b,
+.workspace-shell:has(.mouse-scene[data-pressed~="4"]) #remapping-card .binding[data-button="4"] .remap-label b,
+.workspace-shell:has(.mouse-scene[data-pressed~="5"]) #remapping-card .binding[data-button="5"] .remap-label b,
+.workspace-shell:has(.mouse-scene[data-pressed~="6"]) #remapping-card .binding[data-button="6"] .remap-label b,
+.workspace-shell:has(.mouse-scene[data-pressed~="7"]) #remapping-card .binding[data-button="7"] .remap-label b { color: var(--lit); }
+
+.macro-assignment-dialog { width: min(440px, calc(100vw - 48px)); max-height: calc(100vh - 48px); padding: 22px 24px; overflow: auto; }
+.macro-assignment-dialog .gnome-select-popup { max-width: min(360px, calc(100vw - 48px)); }
+.macro-assignment-dialog .gnome-select-option { white-space: normal; }
+.macro-assignment-dialog form { display: grid; gap: 18px; }
+.macro-assignment-dialog h2 { margin: 0; font-size: 19px; }
+.macro-assignment-dialog label { display: grid; gap: 6px; color: var(--muted); }
+.macro-assignment-dialog .gnome-select-wrapper, .macro-assignment-dialog .select, .macro-assignment-dialog .input { width: 100%; min-width: 0; }
+
+/* Mockup coordinates (the select middles of LEADS), scaled around the window centre like the mouse (view y = mockup y * k - chrome). */
+@media (min-width: 960px) and (min-height: 700px) {
+  #workspace-view-remapping #remapping-card { position: absolute; inset: 0; margin: 0; }
+  .remap-leads {
+    display: block;
+    position: absolute;
+    left: calc(512px - 512px * var(--k));
+    top: calc(0px - var(--chrome-h));
+    width: calc(1024px * var(--k));
+    height: calc(768px * var(--k));
+    overflow: visible;
+    pointer-events: none;
+  }
+  .remap-leads path { fill: none; stroke: #6f6f6e; stroke-width: 1; transition: stroke 0.15s; }
+  .remap-leads .halo { stroke: rgba(0, 0, 0, 0.55); stroke-width: 3.5; }
+  .remap-leads circle { fill: #fff; stroke: #111; stroke-width: 2; }
+
+  #workspace-view-remapping .binding {
+    position: absolute;
+    width: calc(226px * var(--k));
+    height: 48px;
+    padding: 0;
+    /* The select is 33.6px tall, so its middle meets the leader. */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  #workspace-view-remapping .binding[data-button="1"] { left: calc(512px - 480px * var(--k)); top: calc(251.8px * var(--k) - var(--chrome-h) - 31.2px); }
+  #workspace-view-remapping .binding[data-button="2"] { left: calc(512px + 254px * var(--k)); top: calc(232.3px * var(--k) - var(--chrome-h) - 31.2px); }
+  #workspace-view-remapping .binding[data-button="3"] { left: calc(512px + 254px * var(--k)); top: calc(290px * var(--k) - var(--chrome-h) - 31.2px); }
+  #workspace-view-remapping .binding[data-button="4"] { left: calc(512px - 480px * var(--k)); top: calc(396px * var(--k) - var(--chrome-h) - 31.2px); }
+  #workspace-view-remapping .binding[data-button="5"] { left: calc(512px - 480px * var(--k)); top: calc(506px * var(--k) - var(--chrome-h) - 31.2px); }
+  #workspace-view-remapping .binding[data-button="6"] { left: calc(512px + 254px * var(--k)); top: calc(362px * var(--k) - var(--chrome-h) - 31.2px); }
+  #workspace-view-remapping .binding[data-button="7"] { left: calc(512px + 254px * var(--k)); top: calc(438px * var(--k) - var(--chrome-h) - 31.2px); }
+  /* The leaders already show where each button is. */
+  .remap-place { display: none; }
+  #workspace-view-remapping .remap-button-controls .select { min-height: 30px; }
+  #workspace-view-remapping .remap-notes { position: absolute; left: 32px; top: calc(560px * var(--k) - var(--chrome-h)); width: 250px; }
+  #workspace-view-remapping .remap-foot { position: absolute; left: 32px; right: 32px; top: calc(716px * var(--k) - var(--chrome-h)); margin: 0; }
+  /* Toasts sit in the middle of the footer so they never cover Apply. */
+  .workspace-shell[data-view="remapping"] .operation-feedback { right: auto; left: 50%; transform: translateX(-50%); justify-items: center; }
+}
+
+@media (max-width: 760px) {
+  .remap-label { flex-wrap: wrap; }
+}

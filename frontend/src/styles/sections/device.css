@@ -1,0 +1,53 @@
+/* Device: battery gauge, facts, updates, inventory and reset. */
+#workspace-view-device .stack { gap: 0; }
+#workspace-view-device > .heading { margin-bottom: 2px; }
+#workspace-view-device .device-status { padding: 0; border: 0; }
+.device-status p { margin: 0; }
+.device-name { color: var(--muted); font-size: 12.5px; }
+
+.battery-gauge { display: flex; align-items: flex-end; gap: 26px; margin: 16px 0 18px; }
+.device-status .battery-value { min-width: 2.2ch; font-size: 88px; font-weight: 680; letter-spacing: -0.05em; line-height: 0.9; }
+.battery-value small { font-size: 34px; letter-spacing: 0; }
+.battery-gauge > div { flex: 1; min-width: 0; padding-bottom: 4px; }
+.battery-label { font-size: 14px; font-weight: 650; }
+.battery-cells { display: flex; gap: 4px; margin-top: 8px; }
+.battery-cells i { flex: 1; height: 22px; border-radius: 4px; background: var(--groove); box-shadow: 0 0 0 1px #35363a; }
+.battery-cells i.full { background: repeating-linear-gradient(90deg, #f4f3f1 0 3px, #bbbab6 3px 4px); box-shadow: 0 0 10px rgba(255, 255, 255, 0.22); }
+.battery-gauge[data-level="low"] :is(.battery-value, .battery-label) { color: var(--danger); }
+.battery-gauge[data-level="low"] .battery-cells i.full { background: var(--danger); box-shadow: 0 0 10px color-mix(in srgb, var(--danger) 55%, transparent); }
+.battery-gauge[data-level="unavailable"] .battery-value { color: var(--dim); font-size: 44px; font-weight: 400; }
+.battery-gauge[data-level="unavailable"] .battery-cells i { background: transparent; }
+
+.device-facts { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 5px 12px; margin: 0; padding: 12px 0; border-top: 1px solid var(--hair); font-size: 13.5px; }
+.device-facts dt { color: var(--muted); }
+.device-facts dd { margin: 0; overflow-wrap: anywhere; }
+.device-facts b { font-weight: 400; }
+
+.device-updates { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 8px 0; border-top: 1px solid var(--hair); }
+.device-updates h3 { margin: 0; }
+.device-updates p { color: var(--muted); font-size: 12.5px; }
+.device-updates .button { flex: none; }
+
+/* Inventory: a quiet fact-like list. */
+#workspace-view-device .stack > .card:not(.device-status, #reset) { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 0 12px; padding: 10px 0; }
+#workspace-view-device .stack > .card:not(.device-status, #reset) h2 { font-weight: 400; font-size: 13.5px; color: var(--muted); }
+#workspace-view-device .stack > .card:not(.device-status, #reset) .rows { margin: 0; max-height: 64px; overflow: auto; }
+.inventory-device { flex-wrap: wrap; font-size: 13.5px; overflow-wrap: anywhere; }
+.inventory-device.row { padding: 1px 0; border: 0; gap: 4px 12px; }
+#workspace-view-device .configuration-state { margin: 0; padding: 8px 0; }
+
+#reset .card-head { min-height: 48px; }
+#reset .card-head .button { flex: none; }
+.reset-confirm { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--danger); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--danger) 8%, #18191b); font-size: 13px; }
+.reset-confirm p { margin: 0; }
+.reset-confirm details { margin-top: 8px; color: var(--muted); }
+.reset-confirm summary { cursor: pointer; }
+.reset-confirm details p { margin-top: 6px; }
+.reset-confirm .actions { flex-wrap: wrap; margin-top: 12px; }
+.reset-confirm .button.danger { background: #b3261e; border-color: var(--danger); color: #fff; font-weight: 650; }
+.reset-confirm .button.danger:hover:not(:disabled) { border-color: #fff; }
+
+@media (min-width: 960px) and (min-height: 700px) {
+  #workspace-view-device > :is(.heading, .stack) { margin-left: 358px; margin-right: 8px; }
+  #workspace-view-device > .heading { margin-top: 6px; }
+}

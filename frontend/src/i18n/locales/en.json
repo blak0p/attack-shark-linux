@@ -51,7 +51,6 @@
     "device": "Device"
   },
   "shell": {
-    "subtitle": "Gaming Mouse",
     "available": "Device available",
     "viaReceiver": "Connected via receiver"
   },
@@ -100,7 +99,6 @@
   "app": {
     "serial": "Serial {{serial}}",
     "unavailable": "unavailable",
-    "wirelessSubtitle": "Wireless Gaming Mouse",
     "connecting": "Connecting…",
     "mouseDevice": "Mouse device",
     "selectMouse": "Select a mouse",
@@ -119,7 +117,18 @@
     "customColor": "Custom color",
     "speed": "{{label}} speed",
     "effectSelect": "Lighting effect",
-    "selectEffect": "Select effect"
+    "slow": "Slow",
+    "medium": "Medium",
+    "fast": "Fast",
+    "notes": {
+      "off": "The mouse light is off.",
+      "fixed": "One steady color.",
+      "breathing": "The chosen color fades in and out.",
+      "staticDpi": "The LED takes the color of the active DPI stage. Pick a stage on the light strip.",
+      "neon": "The mouse cycles through its own colors.",
+      "colorBreathing": "The mouse fades through its own colors.",
+      "breathingDpi": "The active stage color fades in and out. Pick a stage on the light strip."
+    }
   },
   "errors": {
     "permission_denied": "Permission denied. Configure udev access for the hidraw device, then reconnect the mouse.",
@@ -142,7 +151,10 @@
     "stageDpi": "Stage {{n}} DPI",
     "adjusted": "Adjusted to {{dpi}} DPI",
     "stageColor": "Stage {{n}} color",
-    "stageColorHint": "Stage colors show on the mouse LED only with Static DPI lighting."
+    "stageOf": "Stage {{n}} of {{total}}",
+    "decrease": "Decrease by 50 DPI",
+    "increase": "Increase by 50 DPI",
+    "wheelHint": "Roll the wheel to set this stage in steps of 50. Pick a stage on the light strip."
   },
   "polling": {
     "title": "Polling rate",
@@ -150,7 +162,8 @@
     "failed": "Polling change failed",
     "applied": "Applied {{rate}} Hz",
     "notSaved": "Polling preference was not saved.",
-    "retry": "Retry polling persistence"
+    "retry": "Retry polling persistence",
+    "interval": "Reports every {{ms}} ms."
   },
   "power": {
     "title": "Key response time",
@@ -159,7 +172,8 @@
     "failed": "Key response time change failed",
     "applied": "Applied {{ms}} ms",
     "notSaved": "Key response time was not saved.",
-    "retry": "Retry key response persistence"
+    "retry": "Retry key response persistence",
+    "hint": "Lower responds faster; higher avoids accidental double clicks. 2 to 25 ms."
   },
   "sleep": {
     "title": "Normal sleep",
@@ -171,7 +185,9 @@
     "failed": "Normal sleep application failed",
     "applied": "Applied {{minutes}} minutes",
     "notSaved": "Sleep preference was not saved.",
-    "retry": "Retry sleep persistence"
+    "retry": "Retry sleep persistence",
+    "range": "0.5 to 60 minutes without use.",
+    "minutesShort": "{{minutes}} min"
   },
   "reset": {
     "title": "Reset to factory",
@@ -190,7 +206,8 @@
     "ripple": "Ripple control",
     "rippleHint": "Reduce jitter",
     "lod": "Lift-off distance",
-    "lodHint": "Tracking height"
+    "lodHint": "Tracking height",
+    "subtitle": "How the sensor reads and how long each click waits."
   },
   "status": {
     "title": "Status",
@@ -263,13 +280,9 @@
     "someUnsendable": "Some macros cannot be sent. See Macros for details.",
     "button": "Button {{n}}",
     "buttonAction": "Button {{n}} action",
-    "summary": "Assignment summary",
-    "summaryLabel": "Remap assignment summary",
-    "summaryItem": "Button {{n}}: {{label}}",
     "discard": "Discard remap",
     "apply": "Apply remap",
     "residualTitle": "Previous macro transport progress retained; playback and device persistence unverified.",
-    "deviceDetails": "Device details",
     "status": {
       "label": "Button remapping status",
       "confirmed": "Remap and macro transport confirmed. Playback and device persistence unverified.",
@@ -280,7 +293,20 @@
       "applied": "Button remapping applied",
       "failed": "Button remapping failed",
       "pending": "Remap draft pending confirmation"
-    }
+    },
+    "places": {
+      "1": "Left click",
+      "2": "Right click",
+      "3": "Wheel click",
+      "4": "Front side",
+      "5": "Rear side",
+      "6": "Top, behind wheel",
+      "7": "Lower, behind wheel"
+    },
+    "changed": "Changed",
+    "noPending": "No pending changes",
+    "draftPending": "Remap draft pending confirmation",
+    "pressHint": "Press a button on your mouse to see it here."
   },
   "macro": {
     "keyboardMissing": "Keyboard (missing identity)",
@@ -304,7 +330,6 @@
     "details": "Macro details",
     "editor": "Macro editor",
     "untitled": "Untitled macro",
-    "options": "Macro options",
     "importJson": "Import macro JSON",
     "importButton": "Import JSON",
     "export": "Export saved macro",
@@ -312,7 +337,6 @@
     "name": "Macro name",
     "recording": "Local recording",
     "record": "Record",
-    "indicatorRecording": "● Recording",
     "indicatorReady": "○ Ready",
     "delay": "Recording delay",
     "delayMin": "Minimum · 0 local ms",
@@ -325,7 +349,6 @@
     "capture": "Local input capture",
     "recordingCount_one": "Recording · {{count}} press",
     "recordingCount_other": "Recording · {{count}} presses",
-    "recordingOptions": "Recording options",
     "recordTab": "Record Tab",
     "composer": "Complete click composer",
     "addClickTitle": "Add a complete click",
@@ -348,7 +371,12 @@
     "deleteConfirmLabel": "Delete macro confirmation",
     "deleteConfirm": "Delete “{{name}}” from the local library? This cannot be undone.",
     "confirmDelete": "Confirm delete",
-    "events": "{{n}} events"
+    "events": "{{n}} events",
+    "captureReady": "Press Record, then keys or clicks here.",
+    "captureActive": "Press keys or click here.",
+    "emptySequence": "Record keys or clicks, or add a complete click.",
+    "close": "Close",
+    "discardClose": "Close without saving"
   },
   "profiles": {
     "region": "Local profiles",
@@ -394,14 +422,14 @@
   },
   "games": {
     "autoTitle": "Switch profile automatically",
-    "autoHelp": "Checks running programs every few seconds. Works while this app is open.",
+    "autoHelp": "Works while this app is open.",
     "trayTitle": "Keep running in the tray",
-    "trayHelp": "When you close the window, the app keeps running in the system tray so the watcher stays active. Quit it from the tray menu.",
+    "trayHelp": "Closing the window does not stop it.",
     "loginTitle": "Start in the tray when I log in",
-    "loginHelp": "Starts the app in the system tray when you log in. If the tray switch above is off, the window opens instead.",
+    "loginHelp": "With the tray off, the window opens instead.",
     "offNote": "Automatic switching is off. Your rules are saved and will apply when you turn it on.",
     "rulesTitle": "Rules",
-    "rulesHelp": "If several games run, the first rule in the list wins.",
+    "rulesHelp": "The first matching rule wins.",
     "emptyTitle": "No rules yet",
     "emptyHelp": "Add a game or app and choose its profile.",
     "colName": "Name",
@@ -416,7 +444,7 @@
     "remove": "Remove",
     "add": "Add a game",
     "launchTitle": "Without the app open",
-    "launchHelp": "For Steam and other launchers. Works even when this app is closed; if the app is open, it takes care of the mouse.",
+    "launchHelp": "A command for Steam and other launchers.",
     "launchProfile": "Profile for the launch command",
     "noProfiles": "No profiles",
     "launchCommand": "Launch command",
@@ -447,7 +475,8 @@
       "selected": "Selected:",
       "profile": "Profile",
       "add": "Add"
-    }
+    },
+    "howTo": "How to use it"
   },
   "notices": {
     "dpiApplied": "DPI applied.",
@@ -514,5 +543,23 @@
     "eventsArray": "Macro events must be an ordered array.",
     "tooLarge": "Macro JSON file is too large (local file safety budget: 1 MiB).",
     "malformed": "Invalid macro JSON: malformed or trailing data."
+  },
+  "color": {
+    "field": "Saturation and brightness",
+    "fieldValue": "Saturation {{saturation}}%, brightness {{brightness}}%",
+    "hue": "Hue",
+    "presets": "Preset colors",
+    "hex": "Hex color",
+    "done": "Done",
+    "names": {
+      "red": "Red",
+      "green": "Green",
+      "blue": "Blue",
+      "yellow": "Yellow",
+      "cyan": "Cyan",
+      "magenta": "Magenta",
+      "orange": "Orange",
+      "white": "White"
+    }
   }
 }

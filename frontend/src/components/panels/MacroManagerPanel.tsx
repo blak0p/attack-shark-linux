@@ -71,6 +71,10 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
   const rows = timeline(draft?.events ?? []);
   const admission = deviceAdmission(draft?.events ?? []);
   const compatible = admission.eligible;
+  const saved = library.savedMacro;
+  const unsaved = !!draft && (saved
+    ? draft.name !== saved.name || JSON.stringify(draft.events) !== JSON.stringify(saved.events)
+    : draft.name.trim() !== "" || draft.events.length > 0);
   const editorDisabled = unavailable || library.recordingActive;
   const navigationDisabled = busy || loading || confirmation || library.recordingActive;
   const [policy, setPolicy] = useState<DelayPolicy>("fixed");
@@ -155,16 +159,14 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
     }
   };
 
+  const exportButton = <button type="button" className="button" disabled={editorDisabled || !library.savedMacro} onClick={download}>{t("macro.export")}</button>;
+
   return (
     <div className="macro-manager" aria-busy={busy}>
       <article className="card macro-library" aria-label={t("macro.library")}>
-        <div className="card-head">
-          <h2>{t("macro.library")}</h2>
-          <button type="button" className="button primary" disabled={navigationDisabled} onClick={() => { cancelFocus(); library.newMacro(); }}>{t("macro.new")}</button>
-        </div>
-
+        <h2 className="macro-sr-only">{t("macro.library")}</h2>
         {!loading && loaded && macros.length === 0 && <p className="hint">{t("macro.empty")}</p>}
-        <div className="macro-cards">
+        <div className={`macro-cards${macros.length ? " segmented" : ""}`}>
           {macros.map((macro) => (
             <button
               type="button"
@@ -173,58 +175,50 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
               disabled={navigationDisabled}
               aria-pressed={draft?.id === macro.id}
               aria-label={`${macro.name} · ${t("macro.events", { n: macro.events.length })}`}
+              title={`${t("macro.events", { n: macro.events.length })} · ${t("macro.localLibrary")}`}
               onClick={() => { cancelFocus(); library.select(macro.id); }}
             >
-              <strong>{macro.name}</strong>
-              <span>{t("macro.events", { n: macro.events.length })} · {t("macro.localLibrary")}</span>
+              {macro.name}
             </button>
           ))}
         </div>
         {error && !loading && <button type="button" className="button" disabled={editorDisabled} onClick={library.reload}>{t("macro.retry")}</button>}
+        <div className="macro-library-actions">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            style={{ display: "none" }}
+            aria-label={t("macro.importJson")}
+            disabled={editorDisabled}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              upload(file);
+            }}
+          />
+          <button type="button" className="button" disabled={editorDisabled} onClick={() => fileInputRef.current?.click()}>
+            {t("macro.importButton")}
+          </button>
+          <button type="button" className="button primary" disabled={navigationDisabled} onClick={() => { cancelFocus(); library.newMacro(); }}>{t("macro.new")}</button>
+        </div>
       </article>
 
       <article className="card macro-detail" aria-label={t("macro.details")}>
-        <header className="macro-editor-head">
-          <div>
-            <p className="macro-kicker">{t("macro.editor")}</p>
-            <h2>{draft?.name.trim() || t("macro.untitled")}</h2>
-          </div>
-          <details className="macro-options">
-            <summary>{t("macro.options")}</summary>
-            <div className="macro-options-body">
-              <div className="macro-file-import">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".json,application/json"
-                  style={{ display: "none" }}
-                  aria-label={t("macro.importJson")}
-                  disabled={editorDisabled}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    event.target.value = "";
-                    upload(file);
-                  }}
-                />
-                <button
-                  type="button"
-                  className="button"
-                  disabled={editorDisabled}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  {t("macro.importButton")}
-                </button>
-              </div>
-              <button type="button" className="button" disabled={editorDisabled || !library.savedMacro} onClick={download}>{t("macro.export")}</button>
-            </div>
-          </details>
+        <header className="macro-sr-only">
+          <p>{t("macro.editor")}</p>
+          <h2>{draft?.name.trim() || t("macro.untitled")}</h2>
         </header>
 
-
         {!draft ? (
-          <p className="macro-empty">{t("macro.select")}</p>
-        ) : (
           <>
+            <p className="hint">{t("macro.select")}</p>
+            {exportButton}
+          </>
+        ) : (
+          <div className="macro-columns">
+          <div className="macro-edit">
+            <div className="macro-name-row">
             <label className="macro-name">{t("macro.name")}
               <input
                 className="input"
@@ -233,8 +227,12 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
                 onChange={(event) => library.rename(event.target.value)}
               />
             </label>
+            <button type="button" className="button" disabled={navigationDisabled} onClick={() => { cancelFocus(); library.close(); }}>
+              {t(unsaved ? "macro.discardClose" : "macro.close")}
+            </button>
+            </div>
             <section className="macro-recorder" aria-label={t("macro.recording")}>
-              <div className="macro-recorder-head"><h3>{t("macro.record")}</h3><span className={`macro-record-indicator${library.recordingActive ? " active" : ""}`} aria-hidden="true">{library.recordingActive ? t("macro.indicatorRecording") : t("macro.indicatorReady")}</span></div>
+              <h3>{t("macro.recording")}</h3>
               <div className="macro-record-toolbar">
               <div className="macro-policy">
                 <label htmlFor={policyID}>{t("macro.delay")}</label>
@@ -246,18 +244,18 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
                   ]}
                   onChange={value => setPolicy(value as DelayPolicy)} />
               </div>
-              <button ref={startRef} aria-label={t("macro.start")} type="button" className="button primary" disabled={editorDisabled} onClick={() => {
+              <button ref={startRef} aria-label={t("macro.start")} type="button" className="button macro-record" disabled={editorDisabled} onClick={() => {
                 cancelFocus();
                 const token = library.beginRecording();
                 if (!token) return;
                 session.current = { take: startTake(policy), token, finish: library.finishRecording };
                 setTakeStatus(""); setPressCount(0);
                 captureRef.current?.focus();
-              }}><span aria-hidden="true">● </span>{t("macro.record")}</button>
+              }}><span className="macro-record-dot" aria-hidden="true">● </span>{t("macro.record")}</button>
               <button type="button" aria-label={t("macro.stop")} className="button" disabled={!library.recordingActive} onClick={stop}><span aria-hidden="true">■ </span>{t("macro.stopLabel")}</button>
               </div>
               <p id="macro-capture-help" className="macro-sr-only">{t("macro.captureHelp")}</p>
-              <div ref={captureRef} className="macro-capture" role="region" aria-label={t("macro.capture")} aria-describedby="macro-capture-help" tabIndex={0}
+              <div ref={captureRef} className={`macro-capture${library.recordingActive ? " active" : ""}`} role="region" aria-label={t("macro.capture")} aria-describedby="macro-capture-help" tabIndex={0}
                 onBlur={stop}
                 onKeyDown={event => {
                   if (event.target !== event.currentTarget || (event.code === "Tab" && !captureTab) || !event.code.trim() || event.repeat) return;
@@ -279,32 +277,35 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
                   if (event.target === event.currentTarget && button && capture({ type: button.type, action: "up" })) event.preventDefault();
                 }}
                 onContextMenu={event => { if (session.current && event.target === event.currentTarget) event.preventDefault(); }}
-              >{library.recordingActive ? t("macro.recordingCount", { count: pressCount }) : "⌨ / 🖱"}</div>
+              >
+                <b>{library.recordingActive ? t("macro.recordingCount", { count: pressCount }) : t("macro.indicatorReady")}</b>
+                <span>{t(library.recordingActive ? "macro.captureActive" : "macro.captureReady")}</span>
+              </div>
               {takeStatus && <p role="status">{takeStatus}</p>}
-              <details className="macro-record-options">
-                <summary>{t("macro.recordingOptions")}</summary>
-                <label><input type="checkbox" checked={captureTab} disabled={editorDisabled} onChange={event => setCaptureTab(event.target.checked)} />{t("macro.recordTab")}</label>
-              </details>
+              <label className="macro-record-tab">{t("macro.recordTab")}
+                <input type="checkbox" className="switch" checked={captureTab} disabled={editorDisabled} onChange={event => setCaptureTab(event.target.checked)} />
+              </label>
             </section>
             <section className="macro-composer" aria-label={t("macro.composer")}>
               <h3>{t("macro.addClickTitle")}</h3>
-              <div className="macro-click-types" role="group" aria-label={t("macro.clickType")}>
+              <div className="macro-click-row">
+              <div className="macro-click-types segmented" role="group" aria-label={t("macro.clickType")}>
                 {mouseButtons.map((button) => (
                   <button
                     key={button.type}
                     type="button"
-                    className="button"
+                    aria-label={t("macro.click", { button: t(button.nameKey) })}
                     aria-pressed={clickType === button.type}
                     disabled={editorDisabled}
                     onClick={() => setClickType(button.type)}
                   >
-                    {t("macro.click", { button: t(button.nameKey) })}
+                    {t(button.nameKey)}
                   </button>
                 ))}
               </div>
               <button
                 type="button"
-                className="button primary"
+                className="button"
                 disabled={editorDisabled}
                 onClick={() =>
                   library.appendRecordedEvents([
@@ -315,20 +316,22 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
               >
                 {t("macro.addClick")}
               </button>
+              </div>
             </section>
+          </div>
+          <div className="macro-sequence">
             <section className="macro-timeline" aria-label={t("macro.sequence")}>
               <div className="macro-sequence-head">
                 <h3>{t("macro.sequence")}</h3>
                 <span className="hint">{t("macro.presses", { count: draft.events.filter(event => event.action === "down").length })}</span>
               </div>
-              <ol aria-label={t("macro.timeline")}>
-                {rows.map(({ index, count }, position) => {
+              <ol aria-label={t("macro.timeline")} tabIndex={0}>
+                {rows.map(({ index, count }) => {
                   const event = draft.events[index];
                   const label = event.type === "keyboard" ? keyboardLabel(event.key_code)
                     : (() => { const found = mouseButtons.find((button) => button.type === event.type); return found ? t(found.nameKey) : event.type; })();
                   return (
                     <li key={index}>
-                      <span className="macro-step">{String(position + 1).padStart(2, "0")}</span>
                       <div>
                         <strong>{event.type === "keyboard" ? label : count === 2 ? t("macro.clickLabel", { label }) : `${label} · ${t(`macro.action.${event.action}`)}`}</strong>
                         <small aria-label={t("macro.pressReleaseDelay")}>{`↓ ${event.action === "down" ? `${event.delay_ms} ms` : "—"} / ↑ ${count === 2 ? `${draft.events[index + 1].delay_ms} ms` : event.action === "up" ? `${event.delay_ms} ms` : "—"}`}</small>
@@ -337,10 +340,10 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
                   );
                 })}
               </ol>
-              {!rows.length && <p className="macro-empty">—</p>}
+              {!rows.length && <p className="hint">{t("macro.emptySequence")}</p>}
               <p className={`macro-compatibility${compatible ? " compatible" : ""}`}
                 title={compatible ? t("macro.unverified") : admission.reason}>
-                {compatible ? t("macro.ready") : t("macro.localOnly")}
+                {compatible ? `${t("macro.ready")} · ${t("macro.unverified")}` : t("macro.localOnly")}
               </p>
             </section>
             <div className="macro-actions macro-save-footer">
@@ -352,6 +355,7 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
               >
                 {t("macro.save")}
               </button>
+              {exportButton}
               {draft.id && (
                 <button
                   type="button"
@@ -372,7 +376,8 @@ function MacroManagerEditor({ library, service, feedbackManaged = false }: { lib
                 </div>
               </div>
             )}
-          </>
+          </div>
+          </div>
         )}
         {validationError && <p role="alert" className="macro-error">{validationError}</p>}
         {!feedbackManaged && <OperationFeedback scope="local-library" busy={busy || loading || reading} results={[{

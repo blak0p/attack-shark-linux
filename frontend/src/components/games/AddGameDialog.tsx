@@ -104,7 +104,7 @@ export function AddGameDialog({ service, rules, profileOptions, profile, error, 
     </li>;
   };
 
-  return <dialog ref={dialogRef} className="games-dialog card" aria-labelledby={titleID}
+  return <dialog ref={dialogRef} className="games-dialog" aria-labelledby={titleID}
     onCancel={event => { event.preventDefault(); onClose(); }}
     onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); onClose(); } }}>
     <form className="games-dialog-form" onSubmit={event => void submit(event)}>
@@ -113,8 +113,8 @@ export function AddGameDialog({ service, rules, profileOptions, profile, error, 
         <div className="games-dialog-top">
           <input type="text" aria-label={t('games.dialog.search')} placeholder={t('games.dialog.search')} value={query}
             onChange={event => setQuery(event.target.value)} />
-          <div role="group" aria-label={t('games.dialog.filter')} className="games-chips">
-            {sources.map(value => <button key={value} type="button" className="games-chip"
+          <div role="group" aria-label={t('games.dialog.filter')} className="segmented games-chips">
+            {sources.map(value => <button key={value} type="button"
               aria-pressed={source === value} onClick={() => setSource(value)}>{sourceLabel(value)}</button>)}
           </div>
         </div>
@@ -126,19 +126,19 @@ export function AddGameDialog({ service, rules, profileOptions, profile, error, 
         </div>
       </>}
       <div className="games-dialog-bottom">
-        {service.PickGameFolder && <div className="games-browse">
-          <button type="button" disabled={picking} onClick={() => void pick()}>{t('games.dialog.browse')}</button>
-        </div>}
         {choice && <p className="help games-selected">{t('games.dialog.selected')} <strong>{choice.Name}</strong>{' '}
           <span>{choice.Folder || choice.Executable}</span></p>}
-      <label className="games-dialog-profile"><span>{t('games.dialog.profile')}</span>
-        <GnomeSelect aria-label={t('games.dialog.profile')} value={profile} placeholder={t('games.noProfiles')} options={profileOptions}
-          disabled={!profileOptions.length} portalTarget={() => dialogRef.current} onChange={onProfile} />
-      </label>
+        <div className="games-dialog-line">
+          {service.PickGameFolder && <button type="button" className="button" disabled={picking} onClick={() => void pick()}>{t('games.dialog.browse')}</button>}
+          <label className="games-dialog-profile"><span>{t('games.dialog.profile')}</span>
+            <GnomeSelect aria-label={t('games.dialog.profile')} value={profile} placeholder={t('games.noProfiles')} options={profileOptions}
+              disabled={!profileOptions.length} portalTarget={() => dialogRef.current} onChange={onProfile} />
+          </label>
+        </div>
       <p className="help games-error" role="alert" hidden={!error}>{error}</p>
       <div className="games-dialog-footer">
-        <button type="button" onClick={onClose}>{t('common.cancel')}</button>
-        <button type="submit" className="primary" disabled={!profileOptions.length || adding || !choice}>{t('games.dialog.add')}</button>
+        <button type="button" className="button" onClick={onClose}>{t('common.cancel')}</button>
+        <button type="submit" className="button primary" disabled={!profileOptions.length || adding || !choice}>{t('games.dialog.add')}</button>
       </div>
       </div>
     </form>

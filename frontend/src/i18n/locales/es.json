@@ -51,7 +51,6 @@
     "device": "Dispositivo"
   },
   "shell": {
-    "subtitle": "Mouse gamer",
     "available": "Dispositivo disponible",
     "viaReceiver": "Conectado mediante receptor"
   },
@@ -100,7 +99,6 @@
   "app": {
     "serial": "Serie {{serial}}",
     "unavailable": "no disponible",
-    "wirelessSubtitle": "Mouse gamer inalámbrico",
     "connecting": "Conectando…",
     "mouseDevice": "Mouse",
     "selectMouse": "Elige un mouse",
@@ -119,7 +117,18 @@
     "customColor": "Color personalizado",
     "speed": "Velocidad de {{label}}",
     "effectSelect": "Efecto de iluminación",
-    "selectEffect": "Elige un efecto"
+    "slow": "Lenta",
+    "medium": "Media",
+    "fast": "Rápida",
+    "notes": {
+      "off": "La luz del mouse está apagada.",
+      "fixed": "Un color fijo.",
+      "breathing": "El color elegido se enciende y se apaga suavemente.",
+      "staticDpi": "El LED toma el color de la etapa DPI activa. Elige una etapa en la tira de luz.",
+      "neon": "El mouse recorre sus propios colores.",
+      "colorBreathing": "El mouse alterna sus propios colores con fundidos.",
+      "breathingDpi": "El color de la etapa activa se enciende y se apaga. Elige una etapa en la tira de luz."
+    }
   },
   "errors": {
     "permission_denied": "Permiso denegado. Configura el acceso udev para el dispositivo hidraw y reconecta el mouse.",
@@ -142,7 +151,10 @@
     "stageDpi": "DPI de la etapa {{n}}",
     "adjusted": "Ajustado a {{dpi}} DPI",
     "stageColor": "Color de la etapa {{n}}",
-    "stageColorHint": "Los colores de etapa solo se ven en el LED del ratón con la iluminación Static DPI."
+    "stageOf": "Etapa {{n}} de {{total}}",
+    "decrease": "Bajar 50 DPI",
+    "increase": "Subir 50 DPI",
+    "wheelHint": "Gira la rueda para ajustar esta etapa de 50 en 50. Elige la etapa en la tira de luz."
   },
   "polling": {
     "title": "Frecuencia de sondeo",
@@ -150,7 +162,8 @@
     "failed": "Falló el cambio de frecuencia de sondeo",
     "applied": "Aplicado {{rate}} Hz",
     "notSaved": "No se guardó la preferencia de sondeo.",
-    "retry": "Reintentar guardado del sondeo"
+    "retry": "Reintentar guardado del sondeo",
+    "interval": "Informa cada {{ms}} ms."
   },
   "power": {
     "title": "Tiempo de respuesta de teclas",
@@ -159,7 +172,8 @@
     "failed": "Falló el cambio del tiempo de respuesta de teclas",
     "applied": "Aplicado {{ms}} ms",
     "notSaved": "No se guardó el tiempo de respuesta de teclas.",
-    "retry": "Reintentar guardado del tiempo de respuesta"
+    "retry": "Reintentar guardado del tiempo de respuesta",
+    "hint": "Más bajo responde antes; más alto evita dobles clics accidentales. De 2 a 25 ms."
   },
   "sleep": {
     "title": "Suspensión normal",
@@ -172,7 +186,9 @@
     "failed": "Falló la aplicación de la suspensión normal",
     "applied": "Aplicado {{minutes}} minutos",
     "notSaved": "No se guardó la preferencia de suspensión.",
-    "retry": "Reintentar guardado de la suspensión"
+    "retry": "Reintentar guardado de la suspensión",
+    "range": "De 0,5 a 60 minutos sin uso.",
+    "minutesShort": "{{minutes}} min"
   },
   "reset": {
     "title": "Restablecer de fábrica",
@@ -191,7 +207,8 @@
     "ripple": "Control de ondulación",
     "rippleHint": "Reduce el temblor",
     "lod": "Distancia de despegue",
-    "lodHint": "Altura de seguimiento"
+    "lodHint": "Altura de seguimiento",
+    "subtitle": "Cómo lee el sensor y cuánto espera cada clic."
   },
   "status": {
     "title": "Estado",
@@ -264,13 +281,9 @@
     "someUnsendable": "Algunas macros no se pueden enviar. Mira los detalles en Macros.",
     "button": "Botón {{n}}",
     "buttonAction": "Acción del botón {{n}}",
-    "summary": "Resumen de asignaciones",
-    "summaryLabel": "Resumen de asignaciones de botones",
-    "summaryItem": "Botón {{n}}: {{label}}",
     "discard": "Descartar cambios",
     "apply": "Aplicar reasignación",
     "residualTitle": "Se conserva el progreso previo del envío de macros; la reproducción y la persistencia en el dispositivo no están verificadas.",
-    "deviceDetails": "Detalles del dispositivo",
     "status": {
       "label": "Estado de la reasignación de botones",
       "confirmed": "Reasignación y envío de macros confirmados. La reproducción y la persistencia en el dispositivo no están verificadas.",
@@ -281,7 +294,20 @@
       "applied": "Reasignación de botones aplicada",
       "failed": "Falló la reasignación de botones",
       "pending": "Borrador de reasignación pendiente de confirmación"
-    }
+    },
+    "places": {
+      "1": "Clic izquierdo",
+      "2": "Clic derecho",
+      "3": "Clic de la rueda",
+      "4": "Lateral delantero",
+      "5": "Lateral trasero",
+      "6": "Superior, tras la rueda",
+      "7": "Inferior, tras la rueda"
+    },
+    "changed": "Cambiado",
+    "noPending": "No hay cambios pendientes",
+    "draftPending": "Hay cambios de botones sin aplicar",
+    "pressHint": "Pulsa un botón de tu mouse para verlo aquí."
   },
   "macro": {
     "keyboardMissing": "Teclado (sin identidad)",
@@ -306,7 +332,6 @@
     "details": "Detalles de la macro",
     "editor": "Editor de macros",
     "untitled": "Macro sin título",
-    "options": "Opciones de la macro",
     "importJson": "Importar JSON de macro",
     "importButton": "Importar JSON",
     "export": "Exportar macro guardada",
@@ -314,7 +339,6 @@
     "name": "Nombre de la macro",
     "recording": "Grabación local",
     "record": "Grabar",
-    "indicatorRecording": "● Grabando",
     "indicatorReady": "○ Listo",
     "delay": "Demora de grabación",
     "delayMin": "Mínima · 0 ms locales",
@@ -328,7 +352,6 @@
     "recordingCount_one": "Grabando · {{count}} pulsación",
     "recordingCount_many": "Grabando · {{count}} pulsaciones",
     "recordingCount_other": "Grabando · {{count}} pulsaciones",
-    "recordingOptions": "Opciones de grabación",
     "recordTab": "Grabar Tab",
     "composer": "Compositor de clics completos",
     "addClickTitle": "Agregar un clic completo",
@@ -351,7 +374,12 @@
     "deleteConfirmLabel": "Confirmación para eliminar la macro",
     "deleteConfirm": "¿Eliminar “{{name}}” de la biblioteca local? No se puede deshacer.",
     "confirmDelete": "Confirmar eliminación",
-    "events": "{{n}} eventos"
+    "events": "{{n}} eventos",
+    "captureReady": "Pulsa Grabar y después teclas o clics aquí.",
+    "captureActive": "Pulsa teclas o haz clic aquí.",
+    "emptySequence": "Graba teclas o clics, o añade un clic completo.",
+    "close": "Cerrar",
+    "discardClose": "Cerrar sin guardar"
   },
   "profiles": {
     "region": "Perfiles locales",
@@ -397,14 +425,14 @@
   },
   "games": {
     "autoTitle": "Cambiar de perfil automáticamente",
-    "autoHelp": "Revisa los programas en ejecución cada pocos segundos. Funciona mientras esta app está abierta.",
+    "autoHelp": "Funciona mientras la app está abierta.",
     "trayTitle": "Seguir ejecutándose en la bandeja",
-    "trayHelp": "Al cerrar la ventana, la app sigue ejecutándose en la bandeja del sistema para que el vigilante siga activo. Sal desde el menú de la bandeja.",
+    "trayHelp": "Cerrar la ventana no la detiene.",
     "loginTitle": "Iniciar en la bandeja al iniciar sesión",
-    "loginHelp": "Inicia la app en la bandeja del sistema cuando iniciás sesión. Si el interruptor de la bandeja de arriba está apagado, se abre la ventana.",
+    "loginHelp": "Con la bandeja apagada, se abre la ventana.",
     "offNote": "El cambio automático está desactivado. Tus reglas están guardadas y se aplicarán cuando lo actives.",
     "rulesTitle": "Reglas",
-    "rulesHelp": "Si se ejecutan varios juegos, gana la primera regla de la lista.",
+    "rulesHelp": "Gana la primera regla que coincida.",
     "emptyTitle": "Todavía no hay reglas",
     "emptyHelp": "Agrega un juego o una app y elige su perfil.",
     "colName": "Nombre",
@@ -419,7 +447,7 @@
     "remove": "Quitar",
     "add": "Agregar un juego",
     "launchTitle": "Sin la app abierta",
-    "launchHelp": "Para Steam y otros lanzadores. Funciona incluso con esta app cerrada; si la app está abierta, ella se ocupa del mouse.",
+    "launchHelp": "Un comando para Steam y otros lanzadores.",
     "launchProfile": "Perfil para el comando de inicio",
     "noProfiles": "Sin perfiles",
     "launchCommand": "Comando de inicio",
@@ -450,7 +478,8 @@
       "selected": "Seleccionado:",
       "profile": "Perfil",
       "add": "Agregar"
-    }
+    },
+    "howTo": "Cómo se usa"
   },
   "notices": {
     "dpiApplied": "DPI aplicado.",
@@ -517,5 +546,23 @@
     "eventsArray": "Los eventos de la macro deben ser un arreglo ordenado.",
     "tooLarge": "El archivo JSON de la macro es demasiado grande (límite local de seguridad: 1 MiB).",
     "malformed": "JSON de macro inválido: está malformado o tiene datos al final."
+  },
+  "color": {
+    "field": "Saturación y brillo",
+    "fieldValue": "Saturación {{saturation}} %, brillo {{brightness}} %",
+    "hue": "Tono",
+    "presets": "Colores rápidos",
+    "hex": "Color hexadecimal",
+    "done": "Listo",
+    "names": {
+      "red": "Rojo",
+      "green": "Verde",
+      "blue": "Azul",
+      "yellow": "Amarillo",
+      "cyan": "Cian",
+      "magenta": "Magenta",
+      "orange": "Naranja",
+      "white": "Blanco"
+    }
   }
 }

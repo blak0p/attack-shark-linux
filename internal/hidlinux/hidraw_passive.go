@@ -329,6 +329,53 @@ func (b *HidrawBackend) ReadInterruptIN(ctx context.Context, source transport.In
 	}
 }
 
+// ReadPointer passively forwards the mouse-interface reports of a validated
+// device until ctx ends or the node fails. It writes nothing and shares no node
+// with status or commands; the kernel keeps delivering the same input to the
+// desktop. opened runs once the node is ready.
+func (b *HidrawBackend) ReadPointer(ctx context.Context, source transport.InputSource, input transport.InputDescriptor, opened func(), use func([]byte)) error {
+	b.mu.Lock()
+	candidate, ok := b.sources[source.Path]
+	b.mu.Unlock()
+	if !ok {
+		return &Error{Kind: NotFound, Err: errors.New("validated device is no longer present")}
+	}
+	hidDir, err := b.hidrawDeviceDir(candidate, input.InterfaceNumber)
+	if err != nil {
+		return err
+	}
+	descriptor, err := os.ReadFile(filepath.Join(hidDir, "report_descriptor"))
+	if err != nil {
+		return classify(err)
+	}
+	if !hasTopLevelUsage(descriptor, input) {
+		return &Error{Kind: Mismatch, Err: errors.New("HID report descriptor does not expose the mouse usage")}
+	}
+	path, err := b.hidrawInterfacePath(candidate, input.InterfaceNumber)
+	if err != nil {
+		return err
+	}
+	node, err := b.opener.OpenNode(path)
+	if err != nil {
+		return classify(err)
+	}
+	defer node.Close()
+	stop := context.AfterFunc(ctx, func() { _ = node.Close() })
+	defer stop()
+	opened()
+	buffer := make([]byte, 64)
+	for {
+		count, err := node.Read(buffer)
+		if ctx.Err() != nil {
+			return nil
+		}
+		if err != nil {
+			return classify(err)
+		}
+		use(buffer[:count])
+	}
+}
+
 // SendAndAwait implements transport.CommandTransport entirely through the
 // validated vendor hidraw node. Command ownership is granted before feature
 // write and ACK read; the listener cannot start another read until ownership is
@@ -550,27 +597,34 @@ func (b *HidrawBackend) readNode(ctx context.Context, node hidrawNode, buffer []
 }
 
 func (b *HidrawBackend) reportDescriptor(candidate Candidate) ([]byte, error) {
-	hidDir, err := b.hidrawDeviceDir(candidate)
+	hidDir, err := b.hidrawDeviceDir(candidate, b.statusInterface(candidate))
 	if err != nil {
 		return nil, err
 	}
 	return os.ReadFile(filepath.Join(hidDir, "report_descriptor"))
 }
 
-// hidrawDeviceDir finds the sysfs HID device directory matching the candidate
-// on the adapter's status interface.
-func (b *HidrawBackend) hidrawDeviceDir(candidate Candidate) (string, error) {
+// statusInterface is the validated status interface of the candidate's model.
+func (b *HidrawBackend) statusInterface(candidate Candidate) int {
+	if profile, ok := profileFor(b.registry, candidate.VendorID, candidate.ProductID); ok {
+		return profile.HIDFacts().StatusInput.InterfaceNumber
+	}
+	return -1
+}
+
+// hidrawDeviceDir finds the sysfs HID device directory matching one interface of
+// a registered candidate.
+func (b *HidrawBackend) hidrawDeviceDir(candidate Candidate, interfaceNumber int) (string, error) {
 	dirs, err := filepath.Glob(filepath.Join(b.sysRoot, "bus/hid/devices/*"))
 	if err != nil {
 		return "", classify(err)
 	}
-	profile, registered := profileFor(b.registry, candidate.VendorID, candidate.ProductID)
-	if !registered {
+	if _, registered := profileFor(b.registry, candidate.VendorID, candidate.ProductID); !registered {
 		return "", &Error{Kind: NotFound, Err: fmt.Errorf("HID device for %s was not found", candidateKey(candidate))}
 	}
 	for _, dir := range dirs {
 		uevent, err := os.ReadFile(filepath.Join(dir, "uevent"))
-		if err != nil || !hidUEventMatches(uevent, candidate, profile.HIDFacts().StatusInput.InterfaceNumber) {
+		if err != nil || !hidUEventMatches(uevent, candidate, interfaceNumber) {
 			continue
 		}
 		return dir, nil
@@ -581,7 +635,11 @@ func (b *HidrawBackend) hidrawDeviceDir(candidate Candidate) (string, error) {
 // hidrawPath resolves the /dev/hidrawN node exposing the candidate's status
 // interface by following the class symlink back to the HID device directory.
 func (b *HidrawBackend) hidrawPath(candidate Candidate) (string, error) {
-	hidDir, err := b.hidrawDeviceDir(candidate)
+	return b.hidrawInterfacePath(candidate, b.statusInterface(candidate))
+}
+
+func (b *HidrawBackend) hidrawInterfacePath(candidate Candidate, interfaceNumber int) (string, error) {
+	hidDir, err := b.hidrawDeviceDir(candidate, interfaceNumber)
 	if err != nil {
 		return "", err
 	}

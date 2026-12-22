@@ -177,6 +177,12 @@ export function useMacroLibrary(service: MacroLibraryService) {
       ++readRequest.current; pendingRead.current = false; setReading(false); setError(""); setNotice(""); setConfirmation(false);
       setDraft({ name: "", events: [] });
     },
+    /** Leaves the editor without saving. */
+    close: () => {
+      if (recording.current || submitting.current || loading || pendingConfirmation.current || confirmation) return;
+      ++readRequest.current; pendingRead.current = false; setReading(false); setError(""); setNotice("");
+      setDraft(undefined);
+    },
     rename: (name: string) => { if (!recording.current && !submitting.current && !pendingRead.current && !pendingConfirmation.current && !reading && !loading && !confirmation) setDraft((current) => current && { ...current, name }); },
     save: () => void mutate(false), deleteMacro: () => void mutate(true),
     requestDelete: () => { if (!recording.current && !submitting.current && !pendingRead.current && !reading && !loading) { pendingConfirmation.current = true; setConfirmation(true); } },

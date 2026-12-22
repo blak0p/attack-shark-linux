@@ -108,7 +108,9 @@ func (c *remapComponent) apply(config device.RemapConfig) RemapSnapshot {
 	}
 	state.mu.Unlock()
 	if len(drafts) > 0 {
-		if code := c.prevalidateMacroBound(binding, config, drafts); code != "" {
+		applied := appliedMacros(state)
+		admitted := func(d *MacroDraft) bool { return c.service.macroDraftAdmitted(d, applied) }
+		if code := c.prevalidateMacroBound(binding, config, drafts, admitted); code != "" {
 			return failRemap(state, code)
 		}
 	}

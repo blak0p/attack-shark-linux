@@ -1,0 +1,77 @@
+/* Lighting: effect list, color and speed. */
+.lighting-effects {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #0d0d0e;
+  box-shadow: inset 0 2px 8px #000, 0 0 0 1px #2e2f32;
+}
+
+.lighting-effect {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 11px;
+  color: var(--ink-2);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.lighting-effect input, .seg-radio input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.lighting-effect:hover { background: #1f2023; color: #fff; }
+.lighting-effect:has(input:checked) { background: var(--key); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6); color: #111; font-weight: 650; }
+.lighting-effect:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.lighting-effect:has(input:disabled) { opacity: 0.45; }
+.lighting-effect:has(input:disabled) input { cursor: not-allowed; }
+
+.effect-preview { position: relative; flex: none; width: 46px; height: 12px; border-radius: 7px; background: var(--groove); box-shadow: 0 0 0 1px #3c3d41; }
+
+.effect-preview::after {
+  content: "";
+  position: absolute;
+  inset: 4px 5px;
+  border-radius: 4px;
+  background: var(--preview, #4a4a4a);
+}
+
+/* Previews by effect mode: DPI effects 0x50/0x60, the mouse's own colors 0x30/0x40. */
+.effect-preview:is([data-mode="80"], [data-mode="96"])::after { background: linear-gradient(90deg, #f22, #2f5, #36f, #ff2, #2ff, #f3f); }
+.effect-preview[data-mode="48"]::after { background: linear-gradient(90deg, #f36, #fc3, #3f9, #39f, #c4f); box-shadow: 0 0 6px #a6f; }
+.effect-preview[data-mode="64"]::after { background: #b05cff; box-shadow: 0 0 6px #b05cff; }
+.effect-preview:is([data-mode="16"], [data-mode="32"])::after { box-shadow: 0 0 6px var(--preview, transparent); }
+.effect-preview:is([data-mode="32"], [data-mode="64"], [data-mode="96"])::after { animation: scene-breathe 2.6s ease-in-out infinite; }
+.effect-preview[data-mode="48"]::after { animation: scene-hue 4s linear infinite; }
+
+.seg-radio label { position: relative; flex: 1; min-width: 56px; padding: 5px 8px; border-radius: 9px; color: var(--ink-2); font-size: 13px; text-align: center; white-space: nowrap; cursor: pointer; }
+.seg-radio label:hover { background: #222327; color: #fff; }
+.seg-radio label:has(input:checked) { background: var(--key); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6), inset 0 -2px 2px rgba(0, 0, 0, 0.12); color: #111; font-weight: 650; }
+.seg-radio label:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.seg-radio label:has(input:disabled) { opacity: 0.45; }
+.seg-radio label:has(input:disabled) input { cursor: not-allowed; }
+.segmented.seg-radio span { color: inherit; font-size: inherit; }
+
+.lighting-colors { margin: 12px 0 0; padding: 0; border: 0; }
+.lighting-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.lighting-option { position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 28px; border-radius: 7px; cursor: pointer; }
+.lighting-option input[type="radio"] { position: absolute; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.lighting-option:has(input:checked) { box-shadow: inset 0 0 0 1px #fff; }
+.lighting-option:has(input:disabled) { opacity: 0.4; cursor: not-allowed; }
+.lighting-color-swatch { width: 34px; height: 6px; border-radius: 3px; }
+
+.lighting-speed { margin-top: 18px; }
+.lighting-speed h2 { margin-bottom: 10px; }
+.lighting-note { margin-top: 10px; }
+
+@media (min-width: 960px) and (min-height: 700px) {
+  #workspace-view-lighting > .heading { width: 270px; margin: 10px 0 14px; }
+  #workspace-view-lighting #lighting { display: block; }
+  #workspace-view-lighting :is(.lighting-list, .lighting-options-panel) { padding: 0; border: 0; }
+  #workspace-view-lighting .lighting-list { width: 270px; }
+  #workspace-view-lighting .lighting-options-panel { position: absolute; top: 38px; right: 32px; width: 226px; }
+}

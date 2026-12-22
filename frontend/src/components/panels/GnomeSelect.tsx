@@ -216,7 +216,7 @@ export function GnomeSelect({
         onKeyDown={handleKeyDown}
       >
         <span className="gnome-select-value">{selectedOption?.label ?? placeholder ?? value}</span>
-        <span className="gnome-select-arrow" aria-hidden="true">▾</span>
+        <svg className="gnome-select-arrow" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
       </button>
 
       {open && createPortal(
@@ -236,7 +236,7 @@ export function GnomeSelect({
               aria-haspopup={category.direct ? undefined : "menu"}
               aria-expanded={category.direct ? undefined : openCategory === category.name}
               aria-disabled={category.direct?.disabled ?? false}
-              className={`gnome-select-option ${activeCategoryIndex === index ? "active" : ""} ${category.direct?.disabled ? "disabled" : ""}`}
+              className={`gnome-select-option ${activeCategoryIndex === index ? "active" : ""} ${category.direct?.disabled ? "disabled" : ""} ${category.direct?.value === value ? "selected" : ""}`}
               onClick={() => activateCategory(index)}
               onMouseEnter={() => revealCategory(index)}
             >
@@ -253,7 +253,7 @@ export function GnomeSelect({
                   id={`${menuId}-action-${index}`}
                   role="menuitem"
                   aria-disabled={option.disabled ?? false}
-                  className={`gnome-select-option ${activeActionIndex === index ? "active" : ""} ${option.disabled ? "disabled" : ""}`}
+                  className={`gnome-select-option ${activeActionIndex === index ? "active" : ""} ${option.disabled ? "disabled" : ""} ${option.value === value ? "selected" : ""}`}
                   onClick={() => handleSelect(option)}
                   onMouseEnter={() => setActiveActionIndex(index)}
                 >

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionNavigation } from "./SectionNavigation";
 import { TopBar } from "./TopBar";
+import { MouseScene, type MouseSceneProps } from "./MouseScene";
 import { WorkspaceViewContext, type WorkspaceViewId } from "./workspace-view-context";
 
 export type WorkspaceShellProps = {
@@ -9,9 +10,7 @@ export type WorkspaceShellProps = {
   busy?: boolean;
   activeView?: WorkspaceViewId;
   onNavigate?: (view: WorkspaceViewId) => void;
-  deviceName?: string;
-  deviceSubtitle?: string;
-  connectionStatus?: ReactNode;
+  scene?: Omit<MouseSceneProps, "view">;
   titlebar?: ReactNode;
   feedback?: ReactNode;
 };
@@ -21,9 +20,7 @@ export function WorkspaceShell({
   busy = false,
   activeView: activeViewProp,
   onNavigate: onNavigateProp,
-  deviceName = "",
-  deviceSubtitle,
-  connectionStatus,
+  scene,
   titlebar,
   feedback,
 }: WorkspaceShellProps) {
@@ -39,22 +36,16 @@ export function WorkspaceShell({
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
   return (
-    <div className="window workspace-shell" aria-busy={busy}>
+    <div className="window workspace-shell" data-view={currentView} aria-busy={busy}>
       <div className="workspace-shell-content" inert={busy ? true : undefined}>
-        {titlebar ?? <TopBar />}
-        <aside className="workspace-rail" aria-label={t("nav.sections")}>
-          <div className="device-name">
-            <strong>{deviceName}</strong>
-            <span>{deviceSubtitle ?? t("shell.subtitle")}</span>
+        <MouseScene view={currentView} {...scene} />
+        {titlebar ?? <TopBar status={
+          <div className="connection">
+            <b className="sr-only"><span className="dot" aria-hidden="true" />{t("shell.available")}</b>
+            <span>{t("shell.viaReceiver")}</span>
           </div>
-          <SectionNavigation activeView={currentView} onNavigate={handleNavigate} />
-          {connectionStatus ?? (
-            <div className="connection">
-              <b><span className="dot" aria-hidden="true" />{t("shell.available")}</b>
-              <span>{t("shell.viaReceiver")}</span>
-            </div>
-          )}
-        </aside>
+        } />}
+        <SectionNavigation activeView={currentView} onNavigate={handleNavigate} />
         <main className="main" data-motion={reducedMotion ? "reduced" : "full"}>
           <WorkspaceViewContext value={{ activeView: currentView }}>
             {children}
