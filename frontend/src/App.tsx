@@ -225,8 +225,6 @@ export function App({ service }: { service: DesktopService }) {
             ready={ready}
             onSelectStage={actions.selectStage}
             onStageDPI={actions.stageDPI}
-            stageColor={stageColor}
-            onStageColor={actions.stageColor}
           />
 
           {polling && (

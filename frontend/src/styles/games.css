@@ -76,3 +76,14 @@
   .games-table th:nth-child(1) { width: 30px; }
   .games-table th:nth-child(3) { width: 118px; }
 }
+/* Wide window: switches and launch command on the left, the rules own the right column. */
+@media (min-width: 1240px) and (min-height: 700px) {
+  #workspace-view-games > :is(.heading, .games-panel) { margin-left: 350px; margin-right: 0; }
+  #workspace-view-games > .heading { margin-bottom: 24px; }
+  .games-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr; column-gap: 48px; max-width: none; }
+  .games-panel > .games-card:nth-of-type(2) { grid-column: 2; grid-row: 1 / span 2; }
+  .games-panel > .games-card:nth-of-type(3) { grid-column: 1; }
+  .games-panel > .games-error { grid-column: 1 / -1; }
+  .games-cardrow { min-height: 78px; }
+  .games-rules { max-height: 480px; }
+}

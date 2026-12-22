@@ -151,7 +151,6 @@
     "stageDpi": "DPI de la etapa {{n}}",
     "adjusted": "Ajustado a {{dpi}} DPI",
     "stageColor": "Color de la etapa {{n}}",
-    "stageColorHint": "Los colores de etapa solo se ven en el LED del ratón con la iluminación Static DPI.",
     "stageOf": "Etapa {{n}} de {{total}}",
     "decrease": "Bajar 50 DPI",
     "increase": "Subir 50 DPI",

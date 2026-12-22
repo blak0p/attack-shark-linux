@@ -151,7 +151,6 @@
     "stageDpi": "Stage {{n}} DPI",
     "adjusted": "Adjusted to {{dpi}} DPI",
     "stageColor": "Stage {{n}} color",
-    "stageColorHint": "Stage colors show on the mouse LED only with Static DPI lighting.",
     "stageOf": "Stage {{n}} of {{total}}",
     "decrease": "Decrease by 50 DPI",
     "increase": "Increase by 50 DPI",

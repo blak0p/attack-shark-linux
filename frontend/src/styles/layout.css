@@ -245,13 +245,18 @@ main, .main {
 }
 
 /* ===== mouse scene ===== */
-.workspace-shell { --mx: 512px; --my: 328px; --ms: 0.78; --mr: 0deg; --line: 564px; }
+.workspace-shell { --stage: 1024px; --mx: 512px; --my: 308px; --ms: 0.72; --mr: 0deg; --line: 528px; }
 .workspace-shell[data-view="lighting"] { --my: 410px; --ms: 0.98; --line: 702px; }
 .workspace-shell[data-view="controls"] { --mx: 200px; --my: 400px; --ms: 0.9; --mr: -9deg; --line: 680px; }
 .workspace-shell[data-view="remapping"] { --my: 414px; --ms: 0.92; --line: 706px; }
 .workspace-shell[data-view="macros"] { --mx: 128px; --my: 418px; --ms: 0.7; --mr: -8deg; --line: 690px; }
 .workspace-shell[data-view="games"] { --mx: 164px; --my: 430px; --ms: 0.8; --mr: 9deg; --line: 752px; }
 .workspace-shell[data-view="device"] { --mx: 192px; --my: 416px; --ms: 0.94; --mr: -13deg; --line: 708px; }
+
+/* Macros and Games hold more content, so they spread over a wide window. */
+@media (min-width: 1240px) and (min-height: 700px) {
+  .workspace-shell:is([data-view="macros"], [data-view="games"]) { --stage: min(100vw - 32px, 1340px); --mx: 172px; --my: 420px; --ms: 0.92; --line: 700px; }
+}
 
 .mouse-scene {
   position: absolute;
@@ -263,12 +268,12 @@ main, .main {
 
 .scene-mouse {
   position: absolute;
-  left: calc(50% - 512px);
+  left: calc(50% - var(--stage) / 2);
   top: var(--dy);
   width: 300px;
   height: 573.7px;
   transform: translate(calc(var(--mx) - 150px), calc(var(--my) * var(--k) - 286.85px)) rotate(var(--mr)) scale(calc(var(--ms) * var(--k)));
-  transition: transform 0.8s var(--ease);
+  transition: transform 0.8s var(--ease), left 0.8s var(--ease);
 }
 
 .scene-mouse > div, .mouse-body > div { position: absolute; inset: 0; }
@@ -332,7 +337,7 @@ main, .main {
 
 .scene-pool {
   position: absolute;
-  left: calc(50% - 512px);
+  left: calc(50% - var(--stage) / 2);
   top: var(--dy);
   width: 520px;
   height: 120px;
@@ -340,6 +345,14 @@ main, .main {
   transform: translate(var(--mx), calc(var(--line) * var(--k)));
   transition: transform 0.8s var(--ease);
   background: radial-gradient(ellipse 50% 100% at 50% 0, color-mix(in srgb, var(--lc) 20%, transparent), color-mix(in srgb, var(--lc) 5%, transparent) 55%, transparent);
+}
+
+/* The strip is there only to pick a stage; elsewhere it would be noise. */
+.workspace-shell:not(:has(.view.active .stage-strip)) .scene-line { display: none; }
+/* Without the line the glow is a soft pool on the floor, not light spilling from an edge. */
+.workspace-shell:not(:has(.view.active .stage-strip)) .scene-pool {
+  margin-top: -72px;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--lc) 24%, transparent), color-mix(in srgb, var(--lc) 7%, transparent) 55%, transparent);
 }
 
 .scene-line {
@@ -400,7 +413,7 @@ main, .main {
 /* Stage layout: a centered 1024px column in mockup coordinates (window y - 92px). */
 @media (min-width: 960px) and (min-height: 700px) {
   .view, .workspace-view {
-    width: 1024px;
+    width: var(--stage);
     max-width: 100%;
     min-height: calc(768px * var(--k) - var(--chrome-h));
     margin: var(--dy) auto 0;

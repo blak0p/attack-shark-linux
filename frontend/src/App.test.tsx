@@ -733,10 +733,14 @@ it("requires confirmation before factory reset and reports a reset failure", asy
     const service = serviceFor(snapshot());
     render(<App service={service} />);
 
+    // The stage color has one home: Lighting, with the effects that show it.
+    await screen.findByRole("slider", { name: "Stage 4 DPI" });
+    expect(screen.queryByRole("button", { name: "Stage 4 color" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Lighting" }));
+    await chooseLightingEffect("Static DPI");
     fireEvent.click(await screen.findByRole("button", { name: "Stage 4 color" }));
     const picker = screen.getByRole("textbox", { name: "Hex color" });
     expect(picker).toHaveValue("#00ffff");
-    expect(screen.getByText("Stage colors show on the mouse LED only with Static DPI lighting.")).toBeInTheDocument();
     fireEvent.change(picker, { target: { value: "#123456" } });
 
     await waitFor(() => expect(service.ApplyDPI).toHaveBeenCalledOnce());

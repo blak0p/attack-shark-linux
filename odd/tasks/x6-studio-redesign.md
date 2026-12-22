@@ -15,6 +15,10 @@ Delivery: local work-unit commits only; push, PR and merge are the user's decisi
 - S9 — The color picker is the mockup's, inside the app, not the system dialog. User: "en eso lo que podemos hacer es lo de el mocuup que era un selector dentro de la app".
 - S10 — An open macro can be closed. User: "cuando me meto en una macro no me deja salirme de ella osea se me qeuda por ejmplo en la que tengo qeu es click izquierdo no puedo salir de ella".
 - S11 — Games breathes. User: "en la pestaña de juegos hay demasiado texto muy junto". Everything else is approved: "y lo demas mola".
+- S12 — In Performance the stage labels and the wheel scale have clear space between them. User: "eso esta muy muy junto".
+- S13 — The stage color is edited in one place only, Lighting. User: "tambien puedo hacer lo de la luz en dos sitios lo ponemos en uno vale".
+- S14 — The color strip appears only where it picks a stage (Performance, Lighting). User: "tambien eso sale en todo y molesta porqeu esta en todos lados".
+- S15 — Macros and Games use the available space. User: "se podria aprovechar mas el espacio", "lo mismo".
 
 ## Architecture
 
@@ -34,6 +38,7 @@ Delivery: local work-unit commits only; push, PR and merge are the user's decisi
 - T4 [S1 S4 S5 S6 S7] route: worker, parallel; status: done. Games (and add-game dialog) and Device (battery gauge, facts, updates, language, inventory, reset).
 - T5 [S1-S7] route: inline; status: done. Integration: full suites, build, screenshots of the seven sections at 1024x768, a large and a narrow window, in English and Spanish; docs and README screenshots if they show the old UI.
 - T6 [S7-S11] route: inline; status: done (unit 762, e2e 42, build; real window checked at 1906x1066). User feedback on the real app: deferred slider commits, in-app color picker, close macro, Games spacing, larger stage in big windows, smooth mouse edges, retry button wrap.
+- T7 [S12-S15] route: inline; status: done (unit 762, e2e 42, make check). Second round of feedback on the real app.
 
 Checks: `cd frontend && npm test`; `npm run e2e`; `npm run build`; then `make check`. Baseline on `8e73a81`: 690 unit tests and 42 e2e pass.
 
@@ -51,3 +56,4 @@ L9 — Real app check on Hyprland (tiled 1906x1066). "Dispositivo no disponible"
 L10 — Real-window findings still open: stage stays 1024px wide in a large window (small), jagged mouse edges in WebKitGTK, "Reintentar" wraps inside its button.
 L11 — User feedback after trying the real app: S8-S11 quotes.
 L12 — T6: `useSettledValue` commits 500 ms after the last movement and never while a pointer is held; `ColorWell` replaces the native color input; `followWindowSize` sets the Wails webview zoom (1 to 1.75) from the window size. Not checked by hand: dragging on the real mouse.
+L13 — Second feedback round: S12-S15 quotes.

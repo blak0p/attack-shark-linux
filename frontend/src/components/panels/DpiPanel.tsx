@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSettledValue } from "../../hooks/useSettledValue";
-import { ColorWell } from "./ColorWell";
 import { DpiWheel } from "./DpiWheel";
 import { StageStrip } from "./StageStrip";
 
@@ -20,16 +19,12 @@ export type DpiPanelProps = {
   ready?: boolean;
   onSelectStage?: (index: number) => void;
   onStageDPI?: (index: number, dpi: number) => void;
-  stageColor?: string | null;
-  onStageColor?: (index: number, color: number[]) => void;
   children?: ReactNode;
 };
 
 const DPI_MIN = 50;
 const DPI_MAX = 26000;
 const DPI_STEP = 50;
-
-const hexToRGB = (hex: string) => [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
 
 export function DpiPanel({
   stages,
@@ -40,8 +35,6 @@ export function DpiPanel({
   ready = true,
   onSelectStage,
   onStageDPI,
-  stageColor,
-  onStageColor,
   children,
 }: DpiPanelProps) {
   const { t } = useTranslation();
@@ -135,16 +128,6 @@ export function DpiPanel({
             t("dpi.none")
           )}
         </p>
-        {activeStage && stageColor && onStageColor && (
-          <ColorWell
-            label={t("dpi.stageColor", { n: activeStage.index + 1 })}
-            value={stageColor}
-            scope={activeStage.index}
-            disabled={!ready}
-            onCommit={(color, index) => onStageColor(index, hexToRGB(color))}
-          />
-        )}
-        {activeStage && stageColor && onStageColor && <p className="hint">{t("dpi.stageColorHint")}</p>}
       </div>
 
       <StageStrip
