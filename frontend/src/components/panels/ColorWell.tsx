@@ -40,22 +40,24 @@ export type ColorWellProps<S> = {
 
 /** A color swatch that opens the app's own picker; WebKitGTK would open a system dialog. */
 export function ColorWell<S>({ label, value, scope, disabled = false, onCommit }: ColorWellProps<S>) {
-  const [open, setOpen] = useState(false);
+  // Remembers what it was opened for, so it closes when that changes or the control is disabled.
+  const [openFor, setOpenFor] = useState<{ scope: S } | null>(null);
+  const open = !!openFor && !disabled && Object.is(openFor.scope, scope);
+  if (openFor && !open) setOpenFor(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const color = useSettledValue(value, scope, onCommit, disabled);
 
-  useEffect(() => { setOpen(false); }, [scope, disabled]);
-  const close = () => { setOpen(false); trigger.current?.focus(); };
+  const close = () => { setOpenFor(null); trigger.current?.focus(); };
 
   return (
     <>
       <button ref={trigger} type="button" className="color-well" disabled={disabled} aria-haspopup="dialog" aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}>
+        onClick={() => setOpenFor(open ? null : { scope })}>
         <i aria-hidden="true" style={{ backgroundColor: color.value }} />
         {label}
       </button>
       {open && trigger.current && createPortal(
-        <Picker label={label} color={color.value} anchor={trigger.current} onChange={color.change} onHold={color.hold} onClose={close} onDismiss={() => setOpen(false)} />,
+        <Picker label={label} color={color.value} anchor={trigger.current} onChange={color.change} onHold={color.hold} onClose={close} onDismiss={() => setOpenFor(null)} />,
         document.body,
       )}
     </>

@@ -64,3 +64,15 @@ it("cannot be opened while disabled", () => {
   render(<ColorWell label="Stage color" value="#00ff00" scope={0} disabled onCommit={vi.fn()} />);
   expect(screen.getByRole("button", { name: "Stage color" })).toBeDisabled();
 });
+
+it("closes when its stage changes or the mouse is not ready, and stays closed", () => {
+  const props = { label: "Stage color", value: "#00ff00", onCommit: vi.fn() };
+  const view = render(<ColorWell {...props} scope={0} />);
+  open();
+  view.rerender(<ColorWell {...props} scope={1} />);
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  open();
+  view.rerender(<ColorWell {...props} scope={1} disabled />);
+  view.rerender(<ColorWell {...props} scope={1} />);
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
