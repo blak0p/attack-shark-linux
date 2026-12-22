@@ -68,7 +68,7 @@ const normalizeDrafts = (draftsMap?: Record<number, MacroDraft>, single?: MacroD
   return [];
 };
 
-// Mockup coordinates (1024x768): underline height, right-hand side, and elbow x of each leader.
+// Mockup coordinates (1024x768): middle of the select, right-hand side, and elbow x of each leader.
 const LEADS = [
   { y: 251.8, right: false, elbow: 0 }, { y: 232.3, right: true, elbow: 0 }, { y: 290, right: true, elbow: 724 },
   { y: 396, right: false, elbow: 318 }, { y: 506, right: false, elbow: 340 },
@@ -83,7 +83,8 @@ function Leaders() {
       {LEADS.map(({ y, right, elbow }, index) => {
         const [px, py] = BUTTON_ANCHORS[index];
         const x = 512 + (px - 319) * PHOTO_SCALE, anchorY = 414 + (py - 610) * PHOTO_SCALE;
-        const inner = right ? 766 : 258;
+        // The select edge is at 766 or 258; the leader keeps a gap from it.
+        const inner = right ? 754 : 270;
         const route = `M${inner} ${y}H${elbow || inner + (right ? -20 : 20)}V${anchorY}H${x}`;
         return (
           <g key={index} data-lead={index + 1}>
