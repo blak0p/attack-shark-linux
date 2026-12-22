@@ -138,6 +138,8 @@ export const desktopService: DesktopService & ProfilesService & WatcherService &
   RetryPollingPersistence: bindings.RetryPollingPersistence,
   ResetToFactory: explicitApplyBindings.ResetToFactory,
   RetryPersistence: bindings.RetryPersistence,
+  WatchPointer: () => Call.ByName('github.com/blak0p/attack-shark-linux/internal/desktop.Service.WatchPointer'),
+  OnPointerInput: (callback) => Events.On("mouse:pointer", (event) => callback(event.data)),
   OnStatusEvent: (callback) => Events.On("mouse:status", (event) => callback(event.data)),
 	OnConfiguration: (callback) => Events.On("mouse:configuration", (event) => callback(event.data)),
 	OnPollingConfiguration: (callback) => Events.On("mouse:polling-configuration", (event) => callback(event.data)),

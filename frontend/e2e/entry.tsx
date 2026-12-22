@@ -269,6 +269,7 @@ const service = {
     });
     return remapSnapshot();
   },
+  WatchPointer: async () => false, OnPointerInput: () => () => {},
   OnStatusEvent: () => () => {}, OnConfiguration: () => () => {},
   OnPollingConfiguration: () => () => {}, OnRemapConfiguration: () => () => {},
 };

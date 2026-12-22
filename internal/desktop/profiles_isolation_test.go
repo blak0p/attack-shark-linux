@@ -153,6 +153,59 @@ func TestProfilesRestoreLightingAndMacros(t *testing.T) {
 	}
 }
 
+// Editing or deleting a library macro must never lock the mouse of a profile that
+// uses it: the profile keeps its own copy.
+func TestProfilesKeepWorkingWhenTheirMacroLeavesTheLibrary(t *testing.T) {
+	for _, mutation := range []string{"edit", "delete"} {
+		t.Run(mutation, func(t *testing.T) {
+			root := t.TempDir()
+			s, _, _ := switchTestService(t, root, &recordingSwitchCommand{})
+			withMacro := s.GetProfiles().ActiveID
+			m, err := s.CreateMacro("macro", []macros.Event{{Type: macros.MouseLeft, Action: macros.Down}, {Type: macros.MouseLeft, Action: macros.Up}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			s.StageMacroAssignment(m.ID, 6, 3)
+			if r := s.ApplyRemap(device.DefaultRemapConfig()); r.Error.Code != "" {
+				t.Fatal(r)
+			}
+			if mutation == "delete" {
+				err = s.DeleteMacro(m.ID)
+			} else {
+				_, err = s.UpdateMacro(m.ID, "macro", append(m.Events, m.Events...))
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			restarted, _, _ := switchTestService(t, root, &recordingSwitchCommand{})
+			restarted.macroLibrary = s.macroLibrary
+			if r := restarted.GetProfiles(); r.Error.Code != "" || r.ActiveID != withMacro {
+				t.Fatalf("profile rejected: %+v", r)
+			}
+			if d := restarted.GetRemapSnapshot().MacroAppliedDrafts[6]; len(d.Events) != 2 {
+				t.Fatalf("assignment lost: %+v", d)
+			}
+			restarted.StagePollingRate(device.PollingRate500)
+			if r := restarted.ApplyPollingRate(context.Background()); r.Error.Code != "" || r.Persistence != "success" {
+				t.Fatalf("setting not saved: %+v", r)
+			}
+			// Another button can still change while button 6 keeps its macro.
+			remap := device.DefaultRemapConfig()
+			remap.Buttons[3].Action = device.RemapFire
+			if r := restarted.ApplyRemap(remap); r.Error.Code != "" || r.Persistence != "success" || len(r.MacroAppliedDrafts[6].Events) != 2 {
+				t.Fatalf("remap blocked: %+v", r)
+			}
+			if r := restarted.CreateProfile("plain"); r.Error.Code != "" {
+				t.Fatal(r)
+			}
+			if r := restarted.SwitchProfile(withMacro); !r.Applied || r.Error.Code != "" {
+				t.Fatalf("switch blocked: %+v", r)
+			}
+		})
+	}
+}
+
 func TestProfilesInflightRetrySerializesSwitch(t *testing.T) {
 	cmd := &recordingSwitchCommand{}
 	s, store, b := switchTestService(t, t.TempDir(), cmd)

@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RemapSnapshot } from "../../desktop-contract";
-import { usePressedButtons } from "./usePressedButtons";
+import { usePressedButtons, useWheelTurn } from "./usePressedButtons";
 
 const defaults = ["left", "right", "middle", "forward", "backward", null, null];
 
@@ -167,10 +167,18 @@ describe("observed stage flash", () => {
 
   it("does not flash for a stage selected in the app", () => {
     const view = observe(2);
-    pointer("click");
+    document.body.innerHTML += '<button class="stage"></button>';
+    pointer("click", {}, document.querySelector(".stage")!);
     wait(300);
     move(view, 3);
     expect(view.result.current).toEqual([]);
+  });
+
+  it("still flashes for a DPI button right after an unrelated click", () => {
+    const view = observe(2);
+    pointer("click");
+    move(view, 3);
+    expect(view.result.current).toEqual([6]);
   });
 
   it("does not flash on first load", () => {
@@ -178,5 +186,89 @@ describe("observed stage flash", () => {
     segments(3);
     view.rerender({ stage: 4 });
     expect(view.result.current).toEqual([]);
+  });
+});
+
+describe("buttons read from the mouse", () => {
+  // Buttons bits as captured: left 1, right 2, middle 4, backward 8, forward 16.
+  function mouse(available = true) {
+    let send = (_: { Buttons: number; Wheel: number }) => {};
+    const service = {
+      WatchPointer: vi.fn().mockResolvedValue(available),
+      OnPointerInput: vi.fn((callback: typeof send) => { send = callback; return () => {}; }),
+    };
+    return { service, input: (Buttons: number, Wheel = 0) => act(() => send({ Buttons, Wheel })) };
+  }
+  const clickMacro = { MacroAppliedDrafts: { 6: { ID: "a", Name: "Click", Button: 6, Repeat: 1, Mode: 1, Events: [
+    { type: "mouse_left", action: "down", delay_ms: 0 }, { type: "mouse_left", action: "up", delay_ms: 0 }] } } } as unknown as Partial<RemapSnapshot>;
+
+  beforeEach(() => { vi.spyOn(document, "hasFocus").mockReturnValue(true); });
+
+  it.each([[1, 1], [2, 2], [4, 3], [16, 4], [8, 5]])("buttons %i light physical button %i", (mask, physical) => {
+    const { service, input } = mouse();
+    const { result } = renderHook(() => usePressedButtons(remapWith(), null, service));
+    input(mask);
+    expect(result.current).toEqual([physical]);
+    wait(200);
+    input(0);
+    expect(result.current).toEqual([]);
+  });
+
+  it("ignores the left click WebKitGTK reports for a side button", () => {
+    const { service, input } = mouse();
+    const { result } = renderHook(() => usePressedButtons(remapWith(), null, service));
+    input(16);
+    down(0);
+    expect(result.current).toEqual([4]);
+  });
+
+  it("lights the macro button, not the left one, while its macro clicks", () => {
+    const { service, input } = mouse();
+    const { result } = renderHook(() => usePressedButtons(remapWith({}, clickMacro), null, service));
+    for (let click = 0; click < 10; click++) {
+      input(1); wait(9); input(0);
+      expect(result.current).toEqual([6]);
+      wait(20);
+    }
+    wait(150);
+    expect(result.current).toEqual([]);
+  });
+
+  it("still lights the left button for a finger click while a macro is assigned", () => {
+    const { service, input } = mouse();
+    const { result } = renderHook(() => usePressedButtons(remapWith({}, clickMacro), null, service));
+    input(1); wait(70);
+    expect(result.current).toEqual([1]);
+    wait(100); input(0);
+    expect(result.current).toEqual([]);
+  });
+
+  it("asks for the buttons only while the window has focus", () => {
+    const { service } = mouse();
+    renderHook(() => usePressedButtons(remapWith(), null, service));
+    expect(service.WatchPointer).toHaveBeenCalledTimes(1);
+    wait(2000);
+    expect(service.WatchPointer).toHaveBeenCalledTimes(2);
+    vi.mocked(document.hasFocus).mockReturnValue(false);
+    wait(6000);
+    expect(service.WatchPointer).toHaveBeenCalledTimes(2);
+  });
+
+  it("falls back to the window when the mouse cannot be read", async () => {
+    const { service } = mouse(false);
+    const { result } = renderHook(() => usePressedButtons(remapWith(), null, service));
+    await act(async () => {});
+    down(1);
+    expect(result.current).toEqual([3]);
+  });
+
+  it("turns the wheel with the mouse, without counting the page event twice", () => {
+    const { service, input } = mouse();
+    const { result } = renderHook(() => useWheelTurn(service));
+    act(() => { window.dispatchEvent(new WheelEvent("wheel", { deltaY: 100 })); });
+    expect(result.current).toBe(-1);
+    input(0, 1); input(0, 1);
+    act(() => { window.dispatchEvent(new WheelEvent("wheel", { deltaY: -100 })); });
+    expect(result.current).toBe(1);
   });
 });

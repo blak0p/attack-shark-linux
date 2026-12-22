@@ -17,7 +17,7 @@ import { PowerSettingsPanel } from "./components/panels/PowerSettingsPanel";
 import { SleepPanel } from "./components/panels/SleepPanel";
 import { MouseFeaturesPanel } from "./components/panels/MouseFeaturesPanel";
 import { LightingPanel, lightingColor, lightingSpeed } from "./components/panels/LightingPanel";
-import { usePressedButtons } from "./components/workspace/usePressedButtons";
+import { usePressedButtons, useWheelTurn } from "./components/workspace/usePressedButtons";
 import { DeviceSectionContext } from "./components/workspace/device-section-context";
 import { ButtonRemapPanel } from "./components/panels/ButtonRemapPanel";
 import { DeviceStatusPanel } from "./components/panels/DeviceStatusPanel";
@@ -91,7 +91,8 @@ export function App({ service }: { service: DesktopService }) {
     snapshot?.Error.Code !== "device_disconnected" && snapshot?.Error.Code !== "permission_denied";
   const assignmentScope = useMemo(() => ({ service, selectedBinding, assignmentAvailable }), [service, selectedBinding, assignmentAvailable]);
 
-  const pressed = usePressedButtons(remap, snapshot?.ObservedStage);
+  const pressed = usePressedButtons(remap, snapshot?.ObservedStage, service);
+  const wheelTurn = useWheelTurn(service);
 
   const macroWorkspace = (
     <WorkspaceView key="macros" id="macros" title={t("nav.macros")}>
@@ -106,7 +107,7 @@ export function App({ service }: { service: DesktopService }) {
 
   if (!snapshot) return (
     <GamesAvailableContext.Provider value={gamesAvailable}>
-    <WorkspaceShell feedback={feedback} activeView={activeView} onNavigate={setActiveView} scene={{ pressed }}
+    <WorkspaceShell feedback={feedback} activeView={activeView} onNavigate={setActiveView} scene={{ pressed, wheelTurn }}
       titlebar={<TopBar subtitle={deviceName} status={<p className="connection offline">{t("app.connecting")}</p>}
         center={<ProfileControls service={service} scope={selectedBinding} disabled refresh={actions.refreshProfilesWorkspace} onBusy={setProfileBusy} />} />}>
       {macroWorkspace}
@@ -142,6 +143,7 @@ export function App({ service }: { service: DesktopService }) {
   });
   const scene = {
     pressed,
+    wheelTurn,
     stageColors: sceneColors,
     activeStage: stages.findIndex(({ index }) => index === activeIndex),
     lighting: lighting ? { mode: lighting.Pending.Mode, color: lightingColor(lighting), speed: lightingSpeed(lighting) } : undefined,

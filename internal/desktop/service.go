@@ -244,6 +244,7 @@ type Service struct {
 	gameCatalog         gameComponent
 	launcher            launcherComponent
 	autostart           autostartComponent
+	pointerComponent    pointerComponent
 }
 
 func New(model device.Model, status StatusReader, writer DPIWriter, store AppliedStore) *Service {

@@ -52,5 +52,13 @@ type StatusEvent struct {
 	StageAvailable   bool
 }
 
+// PointerInput is a change of the buttons held on the mouse, or a wheel step.
+// Buttons bits 0 to 4 are left, right, middle, backward and forward; a positive
+// Wheel is up. It carries no movement.
+type PointerInput struct {
+	Buttons uint8
+	Wheel   int
+}
+
 // AppliedDPIStore persists the DPI configuration after a confirmed apply.
 type AppliedDPIStore interface{ SaveApplied(DPIConfig) error }

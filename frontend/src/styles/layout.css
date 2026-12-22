@@ -308,6 +308,24 @@ main, .main {
 .mouse-rim i { background: linear-gradient(0deg, color-mix(in srgb, var(--lc) 55%, #fff) 0, var(--lc) 9%, transparent 36%); }
 .mouse-top i { background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), transparent 42%); -webkit-mask-position: 0 0, 0 2px; mask-position: 0 0, 0 2px; }
 
+/* The wheel drum: ribs that roll under a fixed light. */
+.scene-mouse > .mouse-wheel { inset: 11.7% 44.7% auto; height: 16.1%; overflow: hidden; border-radius: 8px; background: #0b0b0d; }
+.mouse-wheel i {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, #17181a 0 2px, #7b7d84 2px 3px, #35363a 3px 5px);
+  background-size: 100% 5px;
+  transition: background-position-y 0.16s ease-out;
+}
+.mouse-wheel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.95), transparent 34%, transparent 58%, rgba(0, 0, 0, 0.95)),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.75), transparent 28% 72%, rgba(0, 0, 0, 0.75));
+}
+
 .mouse-led {
   position: absolute;
   left: 50%;

@@ -11,6 +11,8 @@ export type MouseSceneProps = {
   lighting?: SceneLighting;
   /** Physical button numbers (1-7) currently held on the real mouse. */
   pressed?: number[];
+  /** Wheel steps turned so far, up as positive. */
+  wheelTurn?: number;
 };
 
 const OFF = 0x00, FIXED = 0x10, BREATHING = 0x20, NEON = 0x30, COLOR_BREATHING = 0x40, BREATHING_DPI = 0x60;
@@ -30,7 +32,7 @@ const BUTTON_SHAPES = [
   "M308 547H330Q347 547 347 564V619Q347 636 330 636H308Q291 636 291 619V564Q291 547 308 547Z",
 ];
 
-export function MouseScene({ view, stageColors = [], activeStage = 0, lighting, pressed = [] }: MouseSceneProps) {
+export function MouseScene({ view, stageColors = [], activeStage = 0, lighting, pressed = [], wheelTurn = 0 }: MouseSceneProps) {
   const lit = view === "lighting" ? lighting : undefined;
   const hue = lit?.mode === NEON || lit?.mode === COLOR_BREATHING;
   const solid = hue || lit?.mode === FIXED || lit?.mode === BREATHING;
@@ -58,6 +60,7 @@ export function MouseScene({ view, stageColors = [], activeStage = 0, lighting, 
         <div className="mouse-body"><div className="mouse-photo" /><div className="mouse-shade mouse-mask" /><div className="mouse-under mouse-mask" /></div>
         <div className="mouse-top"><i /></div>
         <div className="mouse-rim"><i /></div>
+        <div className="mouse-wheel"><i style={{ backgroundPositionY: `${-wheelTurn * 7}px` }} /></div>
         <div className="mouse-keys">
           <div className="mouse-mask">
             <svg viewBox="0 0 638 1220" preserveAspectRatio="none">

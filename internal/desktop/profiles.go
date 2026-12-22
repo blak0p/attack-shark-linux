@@ -109,13 +109,11 @@ func (s *Service) validateProfile(binding Binding, p profileConfiguration) error
 		drafts := make([]*MacroDraft, len(p.Macros))
 		for i := range p.Macros {
 			drafts[i] = cloneMacroDraft(&p.Macros[i])
-			// Saved names are presentation metadata. Validate identity/content
-			// against the shared library without rewriting either saved object.
-			if m, err := s.ReadMacro(drafts[i].ID); err == nil {
-				drafts[i].Name = m.Name
-			}
 		}
-		if code := s.remapComponent.prevalidateMacroBound(binding, remap, drafts); code != "" {
+		// A profile keeps its own copy of each macro, so it stays valid when the
+		// library entry is edited or deleted.
+		ownCopy := func(*MacroDraft) bool { return true }
+		if code := s.remapComponent.prevalidateMacroBound(binding, remap, drafts, ownCopy); code != "" {
 			return fmt.Errorf("profile macros: %s", code)
 		}
 	}
