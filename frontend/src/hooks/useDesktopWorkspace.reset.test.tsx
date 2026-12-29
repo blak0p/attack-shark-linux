@@ -18,7 +18,7 @@ it.each(["action", "event", "refresh-event"])("keeps reset authoritative across 
   const mutation = deferred<unknown>();
   const withMutation = { ...service, DiscardRemap: vi.fn().mockReturnValue(mutation.promise) };
   const { result } = renderHook(() => useDesktopWorkspace(withMutation as unknown as DesktopService));
-  await waitFor(() => expect(service.GetRemapSnapshot).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(service.GetRemapSnapshot).toHaveBeenCalledTimes(1));
   if (interference === "event") {
     act(() => result.current.actions.discardRemap());
     await waitFor(() => expect(withMutation.DiscardRemap).toHaveBeenCalledOnce());
@@ -87,9 +87,9 @@ function fixture() {
 it("invalidates pre-reset remap reads and refreshes every supported snapshot", async () => {
   const service = fixture();
   const stale = deferred<unknown>();
-  service.GetRemapSnapshot.mockReturnValueOnce(stale.promise).mockReturnValueOnce(stale.promise);
+  service.GetRemapSnapshot.mockReturnValueOnce(stale.promise);
   const { result } = renderHook(() => useDesktopWorkspace(service as unknown as DesktopService));
-  await waitFor(() => expect(service.GetRemapSnapshot).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(service.GetRemapSnapshot).toHaveBeenCalledTimes(1));
   const fresh = { Revision: 2, MacroPending: null };
   service.GetRemapSnapshot.mockResolvedValue(fresh);
   const reads = [service.GetDebounceSnapshot, service.GetLightingSnapshot, service.GetNormalSleepSnapshot];
@@ -104,7 +104,7 @@ it("retains snapshots and reports a rejected reset without fresh reads", async (
   const service = fixture();
   service.ResetToFactory.mockRejectedValue(new Error("transport unavailable"));
   const { result } = renderHook(() => useDesktopWorkspace(service as unknown as DesktopService));
-  await waitFor(() => expect(service.GetRemapSnapshot).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(service.GetRemapSnapshot).toHaveBeenCalledTimes(1));
   const previous = result.current.model.remap;
   service.GetRemapSnapshot.mockClear();
   act(() => result.current.actions.confirmReset());
@@ -120,7 +120,7 @@ it("ignores a reset completion after device selection invalidates its scope", as
   service.RefreshInventory.mockResolvedValue({ Selected: { ID: { Serial: "alpha" } }, Devices: [{ ID: { Serial: "beta" } }] });
   const selectable = { ...service, SelectDevice: vi.fn().mockResolvedValue({ Selected: { ID: { Serial: "beta" } }, Devices: [] }), GetMacroAssignmentSnapshot: vi.fn().mockResolvedValue({ Revision: 3 }) };
   const { result } = renderHook(() => useDesktopWorkspace(selectable as unknown as DesktopService));
-  await waitFor(() => expect(service.GetRemapSnapshot).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(service.GetRemapSnapshot).toHaveBeenCalledTimes(1));
   act(() => result.current.actions.confirmReset());
   act(() => result.current.actions.selectDevice("beta"));
   await waitFor(() => expect(result.current.model.remap).toEqual({ Revision: 3 }));
@@ -134,10 +134,10 @@ it("ignores a reset completion from a replaced service", async () => {
   old.ResetToFactory.mockReturnValue(reset.promise);
   const next = fixture();
   const { result, rerender } = renderHook(({ service }) => useDesktopWorkspace(service as unknown as DesktopService), { initialProps: { service: old } });
-  await waitFor(() => expect(old.GetRemapSnapshot).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(old.GetRemapSnapshot).toHaveBeenCalledTimes(1));
   act(() => result.current.actions.confirmReset());
   rerender({ service: next });
-  await waitFor(() => expect(next.GetRemapSnapshot).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(next.GetRemapSnapshot).toHaveBeenCalledTimes(1));
   old.GetSnapshot.mockClear();
   await act(async () => reset.resolve({ Cleanup: { State: "success" }, Error: { Code: "" } }));
   expect(old.GetSnapshot).not.toHaveBeenCalled();

@@ -549,3 +549,22 @@ it('hides the login start row when the service has no autostart methods', async 
   expect(screen.queryByRole('checkbox', { name: loginName })).not.toBeInTheDocument();
   expect(screen.queryByText(loginHelp)).not.toBeInTheDocument();
 });
+
+it('waits for a selected mouse before asking for profiles', async () => {
+  const service = fixture();
+  const { rerender } = render(<GamesPanel service={service} scope="null" disabled />);
+  await screen.findByRole('table');
+  expect(service.GetProfiles).not.toHaveBeenCalled();
+  rerender(<GamesPanel service={service} scope="alpha" />);
+  await waitFor(() => expect(service.GetProfiles).toHaveBeenCalledOnce());
+});
+
+it('reports a profile failure and loads the profiles on retry', async () => {
+  const service = fixture();
+  service.GetProfiles.mockResolvedValueOnce({ Profiles: [], ActiveID: '', Notice: '', Error: { Code: 'profile_unavailable' }, Applied: false });
+  await show(service);
+  expect(await screen.findByText('Unable to load local profiles.')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await waitFor(() => expect(screen.queryByText('Unable to load local profiles.')).not.toBeInTheDocument());
+  expect(service.GetProfiles).toHaveBeenCalledTimes(2);
+});

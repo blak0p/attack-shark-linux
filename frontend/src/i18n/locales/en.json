@@ -96,6 +96,11 @@
       "unknown": "USB permissions status is unknown."
     }
   },
+  "crash": {
+    "title": "Something went wrong",
+    "help": "The interface stopped because of an unexpected error. Your saved settings are not affected.",
+    "reload": "Reload"
+  },
   "app": {
     "serial": "Serial {{serial}}",
     "unavailable": "unavailable",
@@ -103,6 +108,7 @@
     "mouseDevice": "Mouse device",
     "selectMouse": "Select a mouse",
     "deviceUnavailable": "Device unavailable",
+    "waitingForMouse": "Connect your mouse…",
     "batteryUnavailable": "Battery unavailable",
     "battery": "Battery {{percent}}%",
     "gamesSubtitle": "Switch the mouse profile when a game starts and go back when it closes.",
@@ -454,6 +460,7 @@
     "step1": "In Steam, right-click the game and open Properties.",
     "step2": "Paste the command into Launch Options.",
     "step3": "The profile is applied when the game starts and restored when it closes.",
+    "retryProfiles": "Try again",
     "errors": {
       "autostart": "Could not change the start at login.",
       "invalid_watcher_settings": "That rule is not valid. Use the executable name only, without a path.",

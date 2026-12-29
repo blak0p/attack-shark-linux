@@ -440,7 +440,9 @@ describe("remap lifecycle", () => {
     const second = deferred<ReturnType<typeof remap>>();
     const harness = serviceFor({ GetMacroAssignmentSnapshot: vi.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise) });
     const { result } = renderHook(() => useDesktopWorkspace(harness.service));
-    await waitFor(() => expect(harness.service.GetMacroAssignmentSnapshot).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(harness.service.GetMacroAssignmentSnapshot).toHaveBeenCalledTimes(1));
+    act(() => void result.current.actions.refreshProfilesWorkspace().catch(() => {}));
+    expect(harness.service.GetMacroAssignmentSnapshot).toHaveBeenCalledTimes(2);
     await act(async () => harness.remapListeners[0]({ Binding: binding, Snapshot: remap({ Revision: 4 }) }));
     await act(async () => result.current.actions.stageRemap(2, "off"));
     await act(async () => { first.resolve(remap({ Revision: 1 })); second.reject(new Error("stale load")); });
@@ -536,9 +538,9 @@ describe("useDesktopWorkspace", () => {
     const { result, unmount } = renderHook(() => useDesktopWorkspace(harness.service));
 
     await waitFor(() => expect(result.current.model.snapshot?.Battery).toBe(84));
-    expect(harness.service.RefreshStatus).toHaveBeenCalledTimes(2);
-    expect(harness.service.GetPollingSnapshot).toHaveBeenCalledTimes(2);
-    expect(harness.service.GetLightingSnapshot).toHaveBeenCalledTimes(2);
+    expect(harness.service.RefreshStatus).toHaveBeenCalledTimes(1);
+    expect(harness.service.GetPollingSnapshot).toHaveBeenCalledTimes(1);
+    expect(harness.service.GetLightingSnapshot).toHaveBeenCalledTimes(1);
     expect(harness.service.RefreshInventory).toHaveBeenCalledOnce();
 
     await act(async () => harness.statusListeners[0]({ ...binding, Battery: 90 }));
@@ -711,5 +713,61 @@ it("applies DPI edits directly after staging", async () => {
 
     expect(result.current.model.notice).toBe("DPI applied.");
     expect(harness.service.ApplyDPI).toHaveBeenCalledOnce();
+  });
+});
+
+describe("startup without a race", () => {
+  afterEach(() => { vi.useRealTimers(); });
+  const none = { Devices: [], Selected: null, Error: { Code: "" } };
+  const found = { Devices: [binding], Selected: binding, Error: { Code: "" } };
+  const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+
+  it("asks for device data only after the inventory answers", async () => {
+    const inventory = deferred<typeof found>();
+    const h = serviceFor({ RefreshInventory: vi.fn().mockReturnValue(inventory.promise) } as never);
+    const { result } = renderHook(() => useDesktopWorkspace(h.service));
+    await act(async () => {});
+    expect(h.service.RefreshStatus).not.toHaveBeenCalled();
+    await act(async () => inventory.resolve(found));
+    expect(h.service.RefreshStatus).toHaveBeenCalledOnce();
+    expect(result.current.model.ready).toBe(true);
+  });
+
+  it("searches every two seconds until a mouse is selected, then stops", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const search = vi.fn().mockResolvedValueOnce(none).mockRejectedValueOnce(new Error("busy")).mockResolvedValue(found);
+    const h = serviceFor({ RefreshInventory: search } as never);
+    const { result } = renderHook(() => useDesktopWorkspace(h.service));
+    await advance(0);
+    expect(result.current.model.ready).toBe(false);
+    expect(result.current.model.snapshot).toBeDefined();
+    await advance(1999);
+    expect(search).toHaveBeenCalledTimes(1);
+    await advance(1);
+    expect(search).toHaveBeenCalledTimes(2);
+    await advance(2000);
+    expect(result.current.model.ready).toBe(true);
+    await advance(10000);
+    expect(search).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not search again while the user has mice to choose from", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const search = vi.fn().mockResolvedValue({ ...none, Devices: [{ ...binding, Eligible: true }] });
+    const { service } = serviceFor({ RefreshInventory: search } as never);
+    renderHook(() => useDesktopWorkspace(service));
+    await advance(10000);
+    expect(search).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops searching after unmount", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const search = vi.fn().mockResolvedValue(none);
+    const { service } = serviceFor({ RefreshInventory: search } as never);
+    const { unmount } = renderHook(() => useDesktopWorkspace(service));
+    await advance(0);
+    unmount();
+    await advance(10000);
+    expect(search).toHaveBeenCalledTimes(1);
   });
 });

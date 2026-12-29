@@ -32,6 +32,12 @@ type ProfileSnapshot struct {
 }
 type ProfileSummary struct{ ID, Name, CreatedAt string }
 
+// profileFailure keeps Profiles non-nil: the frontend receives this DTO without
+// generated normalization and iterates the list, so it must never be null.
+func profileFailure(code ErrorCode) ProfileSnapshot {
+	return ProfileSnapshot{Profiles: []ProfileSummary{}, Error: Error{Code: code}}
+}
+
 // profileConfiguration wraps the complete model configuration. Metadata absent
 // from historical device records is optional, not inferred hardware state.
 type profileConfiguration struct {
@@ -159,21 +165,21 @@ func (s *Service) profilesLocked(binding Binding) ProfileSnapshot {
 				config = loaded
 				source = "local settings"
 			} else if !errors.Is(loadErr, os.ErrNotExist) {
-				return ProfileSnapshot{Error: Error{Code: ProfileUnavailable}}
+				return profileFailure(ProfileUnavailable)
 			}
 		}
 		p := profileConfiguration{Version: 1, Source: source, Device: config}
 		if err = s.validateProfile(binding, p); err != nil {
-			return ProfileSnapshot{Error: Error{Code: InvalidProfile}}
+			return profileFailure(InvalidProfile)
 		}
 		raw, marshalErr := json.Marshal(p)
 		if marshalErr != nil {
-			return ProfileSnapshot{Error: Error{Code: InvalidProfile}}
+			return profileFailure(InvalidProfile)
 		}
 		saved, err = s.profiles.store.Bootstrap(binding.ID, binding.ProfileID, raw)
 	}
 	if err != nil {
-		return ProfileSnapshot{Error: Error{Code: ProfileUnavailable}}
+		return profileFailure(ProfileUnavailable)
 	}
 	result := s.profileSnapshot(binding, saved)
 	// Validate all saved payloads, not just index metadata or the active profile.
@@ -190,7 +196,7 @@ func (s *Service) GetProfiles() ProfileSnapshot {
 	defer s.operationMu.Unlock()
 	binding, code := s.profileSelection()
 	if code != "" {
-		return ProfileSnapshot{Error: Error{Code: code}}
+		return profileFailure(code)
 	}
 	result := s.profilesLocked(binding)
 	if result.Error.Code == "" {
@@ -303,7 +309,7 @@ func (s *Service) profileMutation(change func(*configstore.ProfileStore, Binding
 	defer s.operationMu.Unlock()
 	binding, code := s.profileSelection()
 	if code != "" {
-		return ProfileSnapshot{Error: Error{Code: code}}
+		return profileFailure(code)
 	}
 	before := s.profilesLocked(binding)
 	if before.Error.Code != "" {
@@ -383,7 +389,7 @@ func (s *Service) SwitchProfile(id string) ProfileSnapshot {
 
 	binding, code := s.profileSelection()
 	if code != "" {
-		return ProfileSnapshot{Error: Error{Code: code}}
+		return profileFailure(code)
 	}
 
 	before := s.profilesLocked(binding)

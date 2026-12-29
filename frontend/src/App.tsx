@@ -158,7 +158,7 @@ export function App({ service }: { service: DesktopService }) {
     >
       <b className={connected ? "sr-only" : undefined}>
         <span className={`dot${connected ? "" : " offline"}`} aria-hidden="true" />
-        {connected ? t("shell.available") : t("app.deviceUnavailable")}
+        {connected ? t("shell.available") : inventory && !inventory.Selected && !inventory.Devices.length ? t("app.waitingForMouse") : t("app.deviceUnavailable")}
       </b>
       {snapshot.Battery == null ? <span>{t("app.batteryUnavailable")}</span> : (
         <span className="battery">
@@ -332,7 +332,7 @@ export function App({ service }: { service: DesktopService }) {
       {/* 6. Games View */}
       {gamesAvailable && (
         <WorkspaceView id="games" title={t("nav.games")} subtitle={t("app.gamesSubtitle")}>
-          <GamesPanel service={service} />
+          <GamesPanel service={service} scope={selectedBinding} disabled={!ready} />
         </WorkspaceView>
       )}
       {/* 5. Device View */}

@@ -41,7 +41,7 @@ func TestProfilesBootstrapManagementAndRestart(t *testing.T) {
 	saved.DPI[0] = 2400
 	load := func(Binding) (device.DeviceConfig, error) { loads++; return saved, nil }
 	s := profileService(t, root, load)
-	if got := s.GetProfiles(); got.Error.Code != SelectionRequired || got.Applied {
+	if got := s.GetProfiles(); got.Error.Code != SelectionRequired || got.Applied || got.Profiles == nil {
 		t.Fatalf("before selection: %+v", got)
 	}
 	binding := selectProfileDevice(t, s, 0)
