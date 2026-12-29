@@ -221,7 +221,7 @@ it.each([true, false])("refreshes captured reset settings only after success=%s"
     }),
   });
   render(<App service={service} />);
-  await waitFor(() => expect(service.GetNormalSleepSnapshot).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(service.GetNormalSleepSnapshot).toHaveBeenCalledTimes(1));
   const reads = [service.GetDebounceSnapshot, service.GetLightingSnapshot, service.GetNormalSleepSnapshot, service.GetRemapSnapshot, service.GetPollingSnapshot, service.GetSnapshot];
   reads.forEach((read) => vi.mocked(read).mockClear());
   fireEvent.click(screen.getByRole("button", { name: "Reset to factory" }));
@@ -456,7 +456,7 @@ describe("App", () => {
     });
     render(<App service={service} />);
 
-    expect(await screen.findByText("Device unavailable")).toBeInTheDocument();
+    expect(await screen.findByText("Connect your mouse…")).toBeInTheDocument();
     expect(screen.getByText("Battery unavailable")).toBeInTheDocument();
 		expect(screen.getByRole("alert")).toHaveTextContent("device unavailable");
 	});

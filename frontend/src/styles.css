@@ -47,6 +47,18 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   outline-offset: 2px;
 }
 
+.crash {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+}
+
+.crash h1, .crash p { margin: 0; }
+
 .update-banner {
   position: fixed;
   top: calc(52px + 12px);

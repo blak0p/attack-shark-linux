@@ -96,6 +96,11 @@
       "unknown": "El estado de los permisos USB es desconocido."
     }
   },
+  "crash": {
+    "title": "Algo salió mal",
+    "help": "La interfaz se detuvo por un error inesperado. Tu configuración guardada no se ve afectada.",
+    "reload": "Recargar"
+  },
   "app": {
     "serial": "Serie {{serial}}",
     "unavailable": "no disponible",
@@ -103,6 +108,7 @@
     "mouseDevice": "Mouse",
     "selectMouse": "Elige un mouse",
     "deviceUnavailable": "Dispositivo no disponible",
+    "waitingForMouse": "Conecta tu mouse…",
     "batteryUnavailable": "Batería no disponible",
     "battery": "Batería {{percent}}%",
     "gamesSubtitle": "Cambia el perfil del mouse cuando arranca un juego y vuelve al anterior cuando se cierra.",
@@ -457,6 +463,7 @@
     "step1": "En Steam, haz clic derecho sobre el juego y abre Propiedades.",
     "step2": "Pega el comando en Opciones de lanzamiento.",
     "step3": "El perfil se aplica cuando empieza el juego y se restaura cuando se cierra.",
+    "retryProfiles": "Reintentar",
     "errors": {
       "autostart": "No se pudo cambiar el inicio al iniciar sesión.",
       "invalid_watcher_settings": "Esa regla no es válida. Usa solo el nombre del ejecutable, sin ruta.",

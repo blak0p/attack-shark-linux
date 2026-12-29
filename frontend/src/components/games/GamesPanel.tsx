@@ -18,11 +18,19 @@ export const quoteLauncherPath = (path: string) =>
 export const launchCommand = (name: string, launcher = 'attack-shark-linux') =>
   `${launcher === 'attack-shark-linux' ? launcher : quoteLauncherPath(launcher)} --profile "${shellQuote(name)}" -- %command%`;
 
-export function GamesPanel({ service }: { service: Partial<WatcherService> & Partial<AutostartService> & Partial<ProfilesService> & Partial<GamesService> }) {
+export function GamesPanel({ service, scope = '', disabled = false }: {
+  service: Partial<WatcherService> & Partial<AutostartService> & Partial<ProfilesService> & Partial<GamesService>;
+  /** Selected mouse: its profiles are reloaded when it changes. */
+  scope?: string;
+  /** No mouse is selected, so there are no profiles to ask for. */
+  disabled?: boolean;
+}) {
   const { t } = useTranslation();
   const [settings, setSettings] = useState<WatcherSettingsSnapshot>();
   const [profiles, setProfiles] = useState<ProfileSnapshot['Profiles']>([]);
   const [activeID, setActiveID] = useState('');
+  const [profilesFailed, setProfilesFailed] = useState(false);
+  const [profilesAttempt, setProfilesAttempt] = useState(0);
   const [loginStart, setLoginStart] = useState<boolean>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -43,15 +51,20 @@ export function GamesPanel({ service }: { service: Partial<WatcherService> & Par
     void service.GetAutostart?.().then(next => {
       if (current && !next.Error.Code) setLoginStart(next.Enabled);
     }).catch(() => {});
-    void service.GetProfiles?.().then(next => {
-      if (!current) return;
-      setProfiles(next.Profiles); setActiveID(next.ActiveID);
-    }).catch(() => { if (current) setError(t('games.errors.loadProfiles')); });
     void service.GetLauncherPath?.().then(next => {
       if (current && !next.Error.Code && next.Path) setLauncherPath(next.Path);
     }).catch(() => {});
     return () => { current = false; };
   }, [service]);
+  useEffect(() => {
+    let current = true;
+    setProfiles([]); setActiveID(''); setProfilesFailed(false);
+    if (!disabled) void service.GetProfiles?.().then(next => {
+      if (!current) return;
+      setProfiles(next.Profiles); setActiveID(next.ActiveID); setProfilesFailed(!!next.Error.Code);
+    }).catch(() => { if (current) setProfilesFailed(true); });
+    return () => { current = false; };
+  }, [service, scope, disabled, profilesAttempt]);
 
   const nameOf = (id: string) => profiles.find(profile => profile.ID === id)?.Name;
   const profileOptions = profiles.map(profile => ({ value: profile.ID, label: profile.Name, direct: true }));
@@ -202,5 +215,8 @@ export function GamesPanel({ service }: { service: Partial<WatcherService> & Par
       </div>
     </section>
     <p className="help games-error" role="alert" hidden={!error || adding}>{error}</p>
+    {profilesFailed && <p className="help games-error" role="alert">
+      {t('games.errors.loadProfiles')} <button type="button" onClick={() => setProfilesAttempt(attempt => attempt + 1)}>{t('games.retryProfiles')}</button>
+    </p>}
   </div>;
 }

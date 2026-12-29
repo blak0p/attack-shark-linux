@@ -11,6 +11,9 @@ export const workspaceNoticeKeys = {
 const dpiAppliedNotice = () => i18n.t("notices.dpiApplied");
 const pollingAppliedNotice = () => i18n.t("notices.pollingApplied");
 
+// How often to look for a mouse while none is available.
+const mouseSearchInterval = 2000;
+
 export function useDesktopWorkspace(service: DesktopService): { model: WorkspaceModel; actions: WorkspaceActions } {
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [polling, setPolling] = useState<WorkspaceModel["polling"]>();
@@ -154,18 +157,32 @@ export function useDesktopWorkspace(service: DesktopService): { model: Workspace
     if (failure?.status === 'rejected') throw failure.reason;
   };
 
-  useEffect(() => { refreshSelectedDeviceSnapshots(); }, [service]);
   useEffect(() => {
     let active = true;
+    let loaded = false;
+    let timer: number | undefined;
     const scope = remapScope.current;
-    const epoch = scope.epoch;
-    void service.RefreshInventory().then((next) => {
-      if (!active || scope.epoch !== epoch) return;
-      selected.current = next.Selected;
-      setInventory(next);
-      refreshSelectedDeviceSnapshots();
-    }).catch(() => {});
-    return () => { active = false; };
+    // Device data is requested only after the inventory answers, so nothing loads
+    // before the backend has a selection. Refreshing the inventory cancels pending
+    // applies of the selected mouse, so the search stops once there is one.
+    const search = async () => {
+      const epoch = scope.epoch;
+      const next = await service.RefreshInventory().catch(() => undefined);
+      if (!active || selected.current) return;
+      if (next && scope.epoch === epoch) {
+        selected.current = next.Selected;
+        setInventory(next);
+        if (!loaded || next.Selected) {
+          loaded = true;
+          void refreshSelectedDeviceSnapshots();
+        }
+        // With several eligible mice the user chooses.
+        if (next.Selected || next.Devices.some((device) => device.Eligible)) return;
+      }
+      timer = window.setTimeout(() => void search(), mouseSearchInterval);
+    };
+    void search();
+    return () => { active = false; window.clearTimeout(timer); };
   }, [service]);
   useEffect(() => {
     let cancelled = false;
