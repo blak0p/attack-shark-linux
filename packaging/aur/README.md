@@ -1,5 +1,9 @@
 # AUR packages
 
+> **Not published.** The AUR name `attack-shark-linux` belongs to a
+> [different project](https://github.com/iago-fragnan/attack-shark-linux). Choose a
+> free name and rename these packages before publishing.
+
 | Directory | AUR package | Source |
 | --- | --- | --- |
 | `attack-shark-linux/` | `attack-shark-linux` | Latest stable tag tarball |
